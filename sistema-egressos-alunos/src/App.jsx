@@ -10,8 +10,8 @@ export default function App() {
 
   useEffect( () => {
     async function fetchData() {
-    const aquivosSalvos = await getDocs(collection(db, 'alunos'));
-    const listadeAlunos = aquivosSalvos.docs.map((doc) => doc.data());
+    const resposta = await fetch('http://localhost:3001/alunos');
+    const listadeAlunos = await resposta.json();
     setAlunos(listadeAlunos);
   }
     fetchData();

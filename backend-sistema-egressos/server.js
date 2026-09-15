@@ -12,10 +12,11 @@ app.listen(3001, () => {
 });
 
 const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: '123456',
-  database: 'Sistema_Egresso_Aluno'
+  host: 'mysql-2139967f-es221762-5120.k.aivencloud.com',
+  port: '10025',
+  user: 'avnadmin',
+  password: 'AVNS_nSdm-jAvPjFu2yFEt-Y',
+  database: 'defaultdb'
 });
 
 db.connect((erro) => {
