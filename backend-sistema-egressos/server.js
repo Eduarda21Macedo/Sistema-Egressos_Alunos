@@ -4,6 +4,7 @@ const cors = require('cors');
 
 const app = express();
 
+
 app.use(cors());
 app.use(express.json());
 
@@ -12,11 +13,11 @@ app.listen(3001, () => {
 });
 
 const db = mysql.createConnection({
-  host: 'mysql-2139967f-es221762-5120.k.aivencloud.com',
-  port: '10025',
-  user: 'avnadmin',
-  password: 'AVNS_nSdm-jAvPjFu2yFEt-Y',
-  database: 'defaultdb'
+  host: 'localhost',
+  port: '3306',
+  user: 'root',
+  password: '123456',
+  database: 'sistema_egresso_aluno',
 });
 
 db.connect((erro) => {
@@ -42,7 +43,7 @@ app.post('/alunos', (req, res) => {
         console.log(erro);
         res.status(500).json({ erro: 'Erro ao cadastrar aluno' });
       } else {
-        res.status(200).json({ mensagem: 'Aluno cadastrado com sucesso!' });
+        res.status(200).json({ mensagem: 'Aluno cadastrado com sucesso!', id: resultado.insertId });
       }
     }
   );
@@ -67,8 +68,12 @@ db.query  ('INSERT INTO historico_academico (aluno_id, periodo, trancou, discipl
 if (erro) {
         res.status(500).json({ erro: 'Erro ao mostrar histórico acadêmico' });
       } else {
-        res.status(200).json({ mensagem: 'Histórico acadêmico cadastrado com sucesso!' });
+        res.status(200).json({ mensagem: 'Histórico acadêmico cadastrado com sucesso!', id: resultado.insertId });
       }
     }
   );
 });
+
+
+
+

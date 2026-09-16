@@ -19,15 +19,17 @@ export default function App() {
 
   const aoCadastrar = async (novoAluno) => {
     console.log(novoAluno);
-    await fetch ('http://localhost:3001/alunos',{
+    const resposta = await fetch ('http://localhost:3001/alunos',{
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify(novoAluno)
     }) ;
+    const dados = await resposta.json();
     setAlunos([...alunos, novoAluno]);
   };
+
 
   const mudarPagina = (pagina) => {
     setPaginaAtual(pagina);
