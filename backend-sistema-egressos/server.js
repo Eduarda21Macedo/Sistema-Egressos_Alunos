@@ -4,7 +4,6 @@ const cors = require('cors');
 
 const app = express();
 
-
 app.use(cors());
 app.use(express.json());
 
@@ -62,12 +61,16 @@ app.get('/alunos', (req, res) => {
 
 
 app.post('/historico',(req,res)=>{const { aluno_id, periodo, trancou, disciplinas_reprovadas} = req.body;
+console.log('Rota /historico foi chamada!', req.body);
 db.query  ('INSERT INTO historico_academico (aluno_id, periodo, trancou, disciplinas_reprovadas)VALUES (?,?,?,?)' ,
-[aluno_id, periodo, trancou, disciplinas_reprovadas],(erro,resultado)=>{
+[aluno_id, periodo, trancou, JSON.stringify(disciplinas_reprovadas)],(erro,resultado)=>{
 
 if (erro) {
+      console.log('ERRO:', erro);
         res.status(500).json({ erro: 'Erro ao mostrar histórico acadêmico' });
       } else {
+      console.log('SUCESSO:', resultado);
+
         res.status(200).json({ mensagem: 'Histórico acadêmico cadastrado com sucesso!', id: resultado.insertId });
       }
     }

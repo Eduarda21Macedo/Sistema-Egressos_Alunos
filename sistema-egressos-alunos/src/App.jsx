@@ -27,9 +27,21 @@ export default function App() {
       body: JSON.stringify(novoAluno)
     }) ;
     const dados = await resposta.json();
-    setAlunos([...alunos, novoAluno]);
-  };
+    setAlunos([...alunos, {...novoAluno, id: dados.id}]);
 
+    novoAluno.historicoAcademico.forEach(async (periodo) => {
+      await fetch('http://localhost:3001/historico', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        aluno_id: dados.id,
+        periodo: periodo.periodo,
+        trancou: periodo.trancou,
+        disciplinas_reprovadas: periodo.disciplinasReprovadas
+        })
+      });
+  });
+}
 
   const mudarPagina = (pagina) => {
     setPaginaAtual(pagina);
@@ -37,10 +49,10 @@ export default function App() {
 
   return <div>
     <Menu mudarPagina={mudarPagina} />
-     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-     {paginaAtual === 'dashboard' && <Dashboard  alunosDash = {alunos} />}
-     <p>Alunos cadastrados: {alunos.length}</p>
-     
+    {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
+    {paginaAtual === 'dashboard' && <Dashboard  alunosDash = {alunos} />}
+    <p>Alunos cadastrados: {alunos.length}</p>
+  
   </div>;
 
   
