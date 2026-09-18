@@ -1,4 +1,5 @@
 import React from 'react';
+import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer} from  'recharts';
 function Dashboard({ alunosDash }) {
 
 
@@ -10,14 +11,46 @@ const ParacadaAluno = alunosFormados.map((aluno) => {
     const conclusao = new Date(aluno.dataConclusao);
     const diferencaEmMs =  conclusao - ingresso;
     const diferencaEmDias = diferencaEmMs / (1000 * 60 * 60 * 24);
-    return { ...aluno, diferencaEmDias, anoIngresso };
+    const mes = ingresso.getMonth() + 1;
+    const semestre = mes <= 6 ? '1' : '2';
+    const periodoIngresso = anoIngresso + '.' + semestre;
+    return { ...aluno, diferencaEmDias, anoIngresso, periodoIngresso };
+});
+
+//acumula os alunos por período de ingresso e calcula a média de integralização para cada período
+
+const grupos = ParacadaAluno.reduce((acumulador, alunoAtual) => {
+  const chave = alunoAtual.periodoIngresso;
+  if (!acumulador[chave]) {
+    acumulador[chave] = [];
+  }
+  acumulador[chave].push(alunoAtual.diferencaEmDias);
+  return acumulador;
+}, {});
+
+//fazendo o agrupamento de medias por periodo 
+
+const mediasPorPeriodo = Object.keys(grupos).map((periodo) => {
+  const listaDeDias = grupos[periodo];
+  const soma = listaDeDias.reduce((acumulador, dias) => acumulador + dias, 0);
+  const media = soma / listaDeDias.length;
+  return { periodo, media };
 });
 
 const somaDosDias = ParacadaAluno.reduce((acumulador, diasAtual) => acumulador + diasAtual.diferencaEmDias, 0);
 const mediaEmDias = somaDosDias / ParacadaAluno.length;
 return (
-   <p>Media de Integralização: {ParacadaAluno.length === 0 ? 'Ainda não há dados' : mediaEmDias}</p>
-
+<div>
+    <h2 style = {{ textAlign: 'left', fontSize: '20px'}}> Media de Integralização:</h2>
+    <ResponsiveContainer width="30%" height={300}>
+      <BarChart data={mediasPorPeriodo}>
+        <XAxis dataKey="periodo" />
+        <YAxis />
+        <Tooltip />
+        <Bar dataKey="media" fill="#a95038" />
+      </BarChart>
+    </ResponsiveContainer>
+</div>
 );
 
 }

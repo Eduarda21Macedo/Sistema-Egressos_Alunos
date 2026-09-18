@@ -12,7 +12,7 @@ function FormularioAluno({ aoCadastrar }) {
   
   const [periodoAtual,setPeriodoAtual] = useState({
     periodo: '',
-    trancou : 'false',
+    trancou : false,
     disciplinasReprovadas:[]
   });
 
