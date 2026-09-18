@@ -17,6 +17,9 @@ const ParacadaAluno = alunosFormados.map((aluno) => {
     return { ...aluno, diferencaEmDias, anoIngresso, periodoIngresso };
 });
 
+const somaDosDias = ParacadaAluno.reduce((acumulador, diasAtual) => acumulador + diasAtual.diferencaEmDias, 0);
+const mediaEmDias = somaDosDias / ParacadaAluno.length;
+
 //acumula os alunos por período de ingresso e calcula a média de integralização para cada período
 
 const grupos = ParacadaAluno.reduce((acumulador, alunoAtual) => {
@@ -55,11 +58,53 @@ const mediaTrancamento = Object.keys(taxaTrancamento).map((periodo) => {
   return { periodo, quantidade };
 });
 
-const somaDosDias = ParacadaAluno.reduce((acumulador, diasAtual) => acumulador + diasAtual.diferencaEmDias, 0);
-const mediaEmDias = somaDosDias / ParacadaAluno.length;
+//indicador para alunos criticos
+
+const  criticos = new Set();
+
+const historicoporAluno = historicoDash.reduce((acumulador, registroAtual) => {
+    const chave = registroAtual.aluno_id;
+    if (!acumulador[chave]) {
+    acumulador[chave] = [];
+    }
+    acumulador[chave].push(registroAtual);
+    return acumulador;
+}, {});
+
+
+function getDisciplinas(registro) {
+  if (!registro.disciplinas_reprovadas) return [];
+  return registro.disciplinas_reprovadas.split(',').map(d => d.trim()).filter(Boolean);
+}
+
+historicoDash.forEach((registro) =>{
+
+ if (getDisciplinas(registro).length >= 3) {
+    criticos.add(String(registro.aluno_id));
+  }
+});
+
+// Condição 1: mesma disciplina reprovada em 3+ períodos diferentes
+
+Object.entries(historicoporAluno).forEach(([alunoId,registros]) => {
+const contagemDisciplinas = {};
+
+  registros.forEach((registro) => {
+    const disciplinas = getDisciplinas(registro);
+    disciplinas.forEach((disciplina) => {
+    contagemDisciplinas[disciplina] = (contagemDisciplinas[disciplina] || 0) + 1;
+    });
+
+  });
+    if (Object.values(contagemDisciplinas).some((count) => count >= 3)) {
+    criticos.add(alunoId);  }
+});
+const discentesCriticos = criticos.size;
+
+
 return (
 <div>
-    
+
     <h2 style = {{ textAlign: 'left', fontSize: '20px'}}> Media de Integralização:</h2>
     <ResponsiveContainer width="30%" height={300}>
     <BarChart data={mediasPorPeriodo}>
@@ -78,6 +123,27 @@ return (
         <Bar dataKey="quantidade" fill="#88094f" />
     </BarChart>
     </ResponsiveContainer>
+
+
+
+    <h2 style={{ textAlign: 'left', fontSize: '20px' }}> Índice de Alunos Críticos:</h2>
+    <div style={{
+    width: '30%',
+    height: 300,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    border: '1px solid #eee',
+    borderRadius: '8px'
+    }}>
+    <span style={{ fontSize: '64px', fontWeight: 'bold', color: '#88094f' }}>
+        {discentesCriticos}
+    </span>
+    <span style={{ fontSize: '14px', color: '#666' }}>
+        alunos em situação crítica
+    </span>
+    </div>
 
 
 </div>
