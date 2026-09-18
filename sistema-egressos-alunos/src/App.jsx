@@ -6,7 +6,8 @@ import Dashboard from './componentes/dashboard';
 
 export default function App() {
   const [paginaAtual, setPaginaAtual] = useState('menu');
-    const [alunos, setAlunos] = useState([]);
+  const [alunos, setAlunos] = useState([]);
+  const [historico, setHistorico] = useState([]);
 
   useEffect( () => {
     async function fetchData() {
@@ -15,6 +16,17 @@ export default function App() {
     setAlunos(listadeAlunos);
   }
     fetchData();
+  }, []);
+
+//busca de historico para jogar a rota no dashboard
+  useEffect(() => {
+    async function fetchHistorico() {
+      const resposta = await fetch('http://localhost:3001/historico');
+      const listadeHistorico = await resposta.json();
+      console.log(listadeHistorico);
+      setHistorico(listadeHistorico);
+    }
+    fetchHistorico();
   }, []);
 
   const aoCadastrar = async (novoAluno) => {
@@ -50,7 +62,7 @@ export default function App() {
   return <div>
     <Menu mudarPagina={mudarPagina} />
     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-    {paginaAtual === 'dashboard' && <Dashboard  alunosDash = {alunos} />}
+    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} />}
     <p>Alunos cadastrados: {alunos.length}</p>
   
   </div>;

@@ -58,6 +58,17 @@ app.get('/alunos', (req, res) => {
 
 });
 
+app.get('/historico', (req, res) => {
+  db.query('SELECT * FROM historico_academico', (erro, resultado) => {
+    console.log('Rota /historico foi chamada!',req.body);
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar histórico acadêmico' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+});
+
 
 
 app.post('/historico',(req,res)=>{const { aluno_id, periodo, trancou, disciplinas_reprovadas} = req.body;
