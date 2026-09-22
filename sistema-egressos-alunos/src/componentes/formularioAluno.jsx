@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { calcularPeriodoIngresso } from '../utils/periodo';
 function FormularioAluno({ aoCadastrar }) {
   const [aluno, setAluno] = useState({
     nome: '',
@@ -7,6 +8,7 @@ function FormularioAluno({ aoCadastrar }) {
     dataIngresso: '',
     dataConclusao: '',
     historicoAcademico: [],
+    periodo_ingresso: '',
   });
 
   
@@ -21,6 +23,7 @@ function FormularioAluno({ aoCadastrar }) {
   setPeriodoAtual({ periodo: '', trancou: false , disciplinasReprovadas: [] });
   };
 
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!aluno.nome || !aluno.matricula || !aluno.status || !aluno.dataIngresso ) {
@@ -30,9 +33,15 @@ function FormularioAluno({ aoCadastrar }) {
       alert('Data de conclusão é obrigatória para alunos formados!');
       return;
     }
-    aoCadastrar(aluno);
-    setAluno({ nome: '', matricula: '', status: 'ativo' , dataIngresso: '', dataConclusao: '', historicoAcademico: [] });
+
+    const periodoIngresso = calcularPeriodoIngresso(aluno.dataIngresso);
+    const alunoNovo = { ...aluno, periodo_ingresso: periodoIngresso };
+    console.log("objeto que vai pro backend:", alunoNovo);
+
+    aoCadastrar(alunoNovo);
+    setAluno({ nome: '', matricula: '', status: 'ativo' , dataIngresso: '', dataConclusao: '', historicoAcademico: [] , periodo_ingresso: ''});
   };
+
 
   
   return (

@@ -1,5 +1,6 @@
 import React from 'react';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer} from  'recharts';
+import { calcularPeriodoIngresso, periodoParaAnos, calcularTempoDecorrido } from '../utils/periodo';
 function Dashboard({ alunosDash,historicoDash }) {
 
 
@@ -78,7 +79,6 @@ function getDisciplinas(registro) {
 }
 
 historicoDash.forEach((registro) =>{
-
  if (getDisciplinas(registro).length >= 3) {
     criticos.add(String(registro.aluno_id));
   }
@@ -89,7 +89,7 @@ historicoDash.forEach((registro) =>{
 Object.entries(historicoporAluno).forEach(([alunoId,registros]) => {
 const contagemDisciplinas = {};
 
-  registros.forEach((registro) => {
+registros.forEach((registro) => {
     const disciplinas = getDisciplinas(registro);
     disciplinas.forEach((disciplina) => {
     contagemDisciplinas[disciplina] = (contagemDisciplinas[disciplina] || 0) + 1;
@@ -99,7 +99,36 @@ const contagemDisciplinas = {};
     if (Object.values(contagemDisciplinas).some((count) => count >= 3)) {
     criticos.add(alunoId);  }
 });
+
+
+// Condição 2:  em 3 disciplinas diferentes em um único período
+
+const criticonoPeriodo = historicoDash.filter((registro) => getDisciplinas(registro).length >= 3);
+criticonoPeriodo.forEach((registro) => {
+    criticos.add(String(registro.aluno_id));
+});
+
 const discentesCriticos = criticos.size;
+const alunosAtivos= alunosDash.filter((aluno) => aluno.status === 'ativo');
+
+const percentualCriticos = alunosAtivos.length > 0 ? Math.round((discentesCriticos / alunosAtivos.length) * 100): 0;
+
+
+//Percentual de Alunos  alem do prazo
+
+
+const periodoAtual = calcularPeriodoIngresso(new Date());
+
+
+const alunosAlemDoPrazo = alunosDash.filter((aluno) =>
+  {
+  const tempoDecorrido = calcularTempoDecorrido(aluno.periodo_ingresso, periodoAtual);
+  return tempoDecorrido > 6;
+});
+
+const percentualAlemDoPrazo = alunosAtivos.length > 0? (alunosAlemDoPrazo.length / alunosAtivos.length) * 100
+  : 0;
+
 
 
 return (
@@ -137,12 +166,19 @@ return (
     border: '1px solid #eee',
     borderRadius: '8px'
     }}>
-    <span style={{ fontSize: '64px', fontWeight: 'bold', color: '#88094f' }}>
+    <span style={{ fontSize: '54px', fontWeight: 'bold', color: '#88094f' }}>
         {discentesCriticos}
     </span>
     <span style={{ fontSize: '14px', color: '#666' }}>
-        alunos em situação crítica
+        alunos em situação crítica ({percentualCriticos}%)
     </span>
+
+    <div className="card-indicador">
+  <h3>Discentes Além do Prazo</h3>
+  <p>{alunosAlemPrazo.length} aluno ({percentualAlemPrazo.toFixed(1)}%)</p>
+</div>
+
+
     </div>
 
 

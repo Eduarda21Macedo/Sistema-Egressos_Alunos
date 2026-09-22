@@ -29,14 +29,14 @@ db.connect((erro) => {
 
 
 app.post('/alunos', (req, res) => {
-  const { nome, matricula, status, dataIngresso, dataConclusao } = req.body;
+  const { nome, matricula, status, dataIngresso, dataConclusao ,periodo_ingresso} = req.body;
   const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
   console.log('Rota /alunos foi chamada!');
   console.log(req.body);
 
   db.query(
-    'INSERT INTO alunos (nome, matricula, status, dataIngresso, dataConclusao) VALUES (?, ?, ?, ?, ?)',
-    [nome, matricula, status, dataIngresso, dataConclusaoFinal],
+    'INSERT INTO alunos (nome, matricula, status, dataIngresso, dataConclusao, periodo_ingresso) VALUES (?, ?, ?, ?, ?, ?)',
+    [nome, matricula, status, dataIngresso, dataConclusaoFinal,periodo_ingresso],
     (erro, resultado) => {
       if (erro) {
         console.log(erro);

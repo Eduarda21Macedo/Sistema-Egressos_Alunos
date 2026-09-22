@@ -55,6 +55,9 @@ export default function App() {
   });
 }
 
+
+
+
   const mudarPagina = (pagina) => {
     setPaginaAtual(pagina);
   };
