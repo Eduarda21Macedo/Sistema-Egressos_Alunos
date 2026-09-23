@@ -75,6 +75,12 @@ const historicoporAluno = historicoDash.reduce((acumulador, registroAtual) => {
 
 function getDisciplinas(registro) {
   if (!registro.disciplinas_reprovadas) return [];
+
+  try {
+    const resultado = JSON.parse(registro.disciplinas_reprovadas);
+    if (Array.isArray(resultado)) return resultado;
+  } catch (e) {
+  }
   return registro.disciplinas_reprovadas.split(',').map(d => d.trim()).filter(Boolean);
 }
 
@@ -120,8 +126,9 @@ const percentualCriticos = alunosAtivos.length > 0 ? Math.round((discentesCritic
 const periodoAtual = calcularPeriodoIngresso(new Date());
 
 
-const alunosAlemDoPrazo = alunosDash.filter((aluno) =>
-  {
+const alunosAlemDoPrazo = alunosDash.filter((aluno) =>{
+  if (!aluno.periodo_ingresso) return false;
+  
   const tempoDecorrido = calcularTempoDecorrido(aluno.periodo_ingresso, periodoAtual);
   return tempoDecorrido > 6;
 });
@@ -129,65 +136,58 @@ const alunosAlemDoPrazo = alunosDash.filter((aluno) =>
 const percentualAlemDoPrazo = alunosAtivos.length > 0? (alunosAlemDoPrazo.length / alunosAtivos.length) * 100
   : 0;
 
+//Taxa de retenção por disciplina
 
+  const disciplinasAlvo = ['Cálculo', 'Algoritmos', 'Estrutura de Dados'];
+  const periodosUnicos = [...new Set(historicoDash.map((registro) => registro.periodo))];
+
+  const dadosPorDisciplina = disciplinasAlvo.map((disciplina) => {
+    const porPeriodo = periodosUnicos.map((periodo) => {
+      const quantidade = historicoDash.filter((registro) =>
+        registro.periodo === periodo && getDisciplinas(registro).includes(disciplina)
+      ).length;
+      return { periodo, quantidade };
+    });
+    return { disciplina, dados: porPeriodo };
+  });
 
 return (
-<div>
 
-    <h2 style = {{ textAlign: 'left', fontSize: '20px'}}> Media de Integralização:</h2>
-    <ResponsiveContainer width="30%" height={300}>
-    <BarChart data={mediasPorPeriodo}>
-        <XAxis dataKey="periodo" />
-        <YAxis />
-        <Tooltip />
-        <Bar dataKey="media" fill="#a95038" />
-    </BarChart>
-    </ResponsiveContainer>
-    <h2 style = {{ textAlign: 'left', fontSize: '20px'}}> Taxa de Trancamento Semestral:</h2>
-    <ResponsiveContainer width="30%" height={300}>
-    <BarChart data={mediaTrancamento}>
-        <XAxis dataKey="periodo" />
-        <YAxis />
-        <Tooltip />
-        <Bar dataKey="quantidade" fill="#88094f" />
-    </BarChart>
-    </ResponsiveContainer>
+<div  iv className="container-lg my-4">
+      {/* Título Principal da Página */}
+      <div className="row mb-4">
+        <div className="col-12">
+          <h1 className="text-weight-bold text-up-03 border-bottom pb-2"> Painel de Desempenho Acadêmico</h1>
+        </div>
+      </div>
 
-
-
-    <h2 style={{ textAlign: 'left', fontSize: '20px' }}> Índice de Alunos Críticos:</h2>
-    <div style={{
-    width: '30%',
-    height: 300,
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    border: '1px solid #eee',
-    borderRadius: '8px'
-    }}>
-    <span style={{ fontSize: '54px', fontWeight: 'bold', color: '#88094f' }}>
-        {discentesCriticos}
-    </span>
-    <span style={{ fontSize: '14px', color: '#666' }}>
-        alunos em situação crítica ({percentualCriticos}%)
-    </span>
-
-    <div className="card-indicador">
-  <h3>Discentes Além do Prazo</h3>
-  <p>{alunosAlemPrazo.length} aluno ({percentualAlemPrazo.toFixed(1)}%)</p>
-</div>
+    <div className="row mb-4">
+        <div className="col-12 col-md-6 mb-3">
+          <div className="br-card h-100">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
+            </div>
+            <div className="card-content">
+              <div style={{ width: '100%', height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mediasPorPeriodo}>
+                    <XAxis dataKey="periodo" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="media" fill="#1351b4" /> {/* Azul GOV.BR */}
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
 
 
-    </div>
 
+ </div>
 
 </div>
-
-
-
 
 );
-
 }
 export default Dashboard;
