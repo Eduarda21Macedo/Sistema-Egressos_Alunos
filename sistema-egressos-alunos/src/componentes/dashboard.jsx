@@ -153,7 +153,7 @@ const percentualAlemDoPrazo = alunosAtivos.length > 0? (alunosAlemDoPrazo.length
 
 return (
 
-<div  iv className="container-lg my-4">
+<div  className="container-lg my-4">
       {/* Título Principal da Página */}
       <div className="row mb-4">
         <div className="col-12">
@@ -163,12 +163,12 @@ return (
 
     <div className="row mb-4">
         <div className="col-12 col-md-6 mb-3">
-          <div className="br-card h-100">
+          <div className="br-card h-80">
             <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
             </div>
             <div className="card-content">
-              <div style={{ width: '100%', height: 300 }}>
+              <div style={{ width: '80%', height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={mediasPorPeriodo}>
                     <XAxis dataKey="periodo" />
@@ -183,6 +183,52 @@ return (
         </div>
 
 
+
+        <div className="row mb-4">
+        <div className="col-14 col-md-8 mb-4">
+          <div className="br-card h-100">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
+            </div>
+            <div className="card-content">
+              <div style={{ width: '100%', height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mediaTrancamento}>
+                    <XAxis dataKey="periodo" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="media" fill="#13b429" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+      <div className="row mb-4">
+        <div className="col-14 col-md-8 mb-4">
+          <div className="br-card h-100">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Indice de Discentes Criticos</h2>
+            </div>
+            <div className="card-content">
+              <div style={{ width: '100%', height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={[{ periodo: 'Discentes Críticos', media: percentualCriticos }]}>
+                    <XAxis dataKey="periodo" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="media" fill="#89b413" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+
+</div>
+</div>
 
  </div>
 

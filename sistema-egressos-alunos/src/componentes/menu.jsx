@@ -1,4 +1,5 @@
 import React from 'react';
+
 function Menu({ mudarPagina }) {
   return(<div>
     <button onClick={() => mudarPagina('cadastro')}>Cadastro</button>
