@@ -1,0 +1,68 @@
+.formulario-container {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.formulario-card {
+  width: 100%;
+  max-width: 600px;
+}
+
+.formulario-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.formulario-linha-dupla {
+  display: flex;
+  gap: 16px;
+}
+
+.formulario-campo-flex {
+  flex: 1;
+}
+
+.formulario-divisor {
+  border: none;
+  border-top: 1px solid #e0e0e0;
+  margin: 8px 0;
+}
+
+.formulario-disciplinas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.formulario-historico-box {
+  background-color: #f8f8f8;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.formulario-historico-item {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.formulario-historico-disciplinas {
+  margin: 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.formulario-form label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.formulario-form {
+  padding: 0 24px;
+}

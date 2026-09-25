@@ -1,6 +1,7 @@
 import React from 'react';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer} from  'recharts';
 import { calcularPeriodoIngresso, periodoParaAnos, calcularTempoDecorrido } from '../utils/periodo';
+import './dashboard.css';
 function Dashboard({ alunosDash,historicoDash }) {
 
 
@@ -161,10 +162,8 @@ return (
         </div>
       </div>
 
-    <div className="row mb-4">
-        <div className="col-12 col-md-6 mb-3">
-          <div className="br-card h-80">
-            <div className="card-header">
+    <div className="br-card">
+      <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
             </div>
             <div className="card-content">
@@ -179,8 +178,7 @@ return (
                 </ResponsiveContainer>
               </div>
             </div>
-          </div>
-        </div>
+          </div >
 
 
 
@@ -213,9 +211,48 @@ return (
               <h2 className="text-weight-bold text-up-01 m-0">Indice de Discentes Criticos</h2>
             </div>
             <div className="card-content">
+              <div className="card-content card-numero">
+               <span className="valor">{discentesCriticos}</span>
+               <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div className="row mb-4">
+        <div className="col-14 col-md-8 mb-4">
+          <div className="br-card h-100">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Indice de Alunos Alem do Prazo</h2>
+            </div>
+            <div className="card-content">
               <div style={{ width: '100%', height: 300 }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[{ periodo: 'Discentes Críticos', media: percentualCriticos }]}>
+                  <BarChart data={[{ periodo: 'Discentes Alem do Prazo', media: percentualAlemDoPrazo }]}>
+                    <XAxis dataKey="periodo" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="media" fill="#89b413" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+ <div className="row mb-4">
+        <div className="col-14 col-md-8 mb-4">
+          <div className="br-card h-100">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Indice de Reprovados por Disciplina</h2>
+            </div>
+            <div className="card-content">
+              <div style={{ width: '100%', height: 300 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={dadosPorDisciplina}>
                     <XAxis dataKey="periodo" />
                     <YAxis />
                     <Tooltip />
@@ -229,10 +266,11 @@ return (
 
 </div>
 </div>
+</div>
+</div>
 
  </div>
 
-</div>
 
 );
 }

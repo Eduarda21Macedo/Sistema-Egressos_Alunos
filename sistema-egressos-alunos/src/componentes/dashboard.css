@@ -1,0 +1,101 @@
+  /* Espaçamento extra entre os cards, além do que o br-card já traz */
+.br-card {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.br-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Cabeçalho dos cards do dashboard */
+.br-card .card-header h2 {
+  color: #000000;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+/* Cards de número único (Críticos, Além do Prazo) */
+.card-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  text-align: center;
+}
+
+.card-numero .valor {
+  font-size: 54px;
+  font-weight: bold;
+  color: #88094f;
+}
+
+.card-numero .legenda {
+  font-size: 14px;
+  color: #666;
+  padding: 0 12px;
+}
+
+/* Título principal da página */
+.titulo-dashboard {
+  color: #1351b4;
+  border-bottom: 2px solid #1351b4;
+  padding-bottom: 8px;
+  margin-bottom: 24px;
+}
+  .titulo-dashboard {
+  color: #1351b4;
+  border-bottom: 2px solid #1351b4;
+  padding-bottom: 8px;
+  margin-bottom: 24px;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.br-card {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.2s ease;
+  height: 100%;
+}
+
+.br-card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.br-card .card-header h2 {
+  color: #1351b4;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.grafico-container {
+  width: 100%;
+  height: 220px;
+}
+
+.card-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  text-align: center;
+}
+
+.card-numero .valor {
+  font-size: 40px;
+  font-weight: bold;
+  color: #88094f;
+}
+
+.card-numero .legenda {
+  font-size: 13px;
+  color: #666;
+  padding: 0 12px;
+}

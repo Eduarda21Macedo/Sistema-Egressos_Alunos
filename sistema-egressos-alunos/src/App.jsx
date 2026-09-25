@@ -61,10 +61,16 @@ export default function App() {
   };
 
   return <div>
-    <Menu mudarPagina={mudarPagina} />
+    {paginaAtual === 'menu' && <Menu mudarPagina={mudarPagina} />}
+    {paginaAtual !== 'menu' && (
+      <button className="br-button meu-botao-cadastro" type="button" onClick={() => mudarPagina('menu')} style={{ margin: '16px' }}> ← Voltar</button>
+    )}
+     <div>
+    
     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
     {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} />}
-    <p>Alunos cadastrados: {alunos.length}</p>
+
+     </div>
   
   </div>;
 

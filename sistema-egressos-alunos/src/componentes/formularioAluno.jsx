@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { calcularPeriodoIngresso } from '../utils/periodo';
+import './formularioAluno.css';
 function FormularioAluno({ aoCadastrar }) {
   const [aluno, setAluno] = useState({
     nome: '',
@@ -45,8 +46,17 @@ function FormularioAluno({ aoCadastrar }) {
 
   
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '300px' }}>
-      <div>
+ <div className="formulario-container">      {/* ← Div 1, a nova, envolvendo tudo */}
+  <div className="br-card formulario-card">  {/* card do design system */}
+    <div className="card-header">
+      <h2 className="text-weight-bold text-up-01 m-0">Cadastro de Aluno</h2>
+    </div>
+
+
+  <div className="card-content"></div>
+    <form onSubmit={handleSubmit} className="formulario-form">
+     
+        <div> 
         <label>Nome: </label>
         <input 
           type="text" 
@@ -54,6 +64,7 @@ function FormularioAluno({ aoCadastrar }) {
           onChange={(e) => setAluno({ ...aluno, nome: e.target.value })}
         />
       </div>
+
 
       <div>
         <label>Matrícula: </label>
@@ -167,6 +178,8 @@ function FormularioAluno({ aoCadastrar }) {
       <button type="button" onClick={adicionarPeriodo}>Adicionar Período</button>
       <button type="submit">Cadastrar Aluno</button>
     </form>
+</div>
+</div>
   );
 }
 
