@@ -10,3 +10,21 @@
   color: white !important;
 }
 
+
+.br-button.btn-custom-cor {
+   position: topo;
+    top:50%;
+    background-color:#02881f;
+    color: #fff;
+    border:none;
+    border-radius:20px;
+}
+
+
+.br-button.btn-custom {
+  --interactive:rgb(247, 248, 247); /* Exemplo: Vermelho */
+  --interactive-rgb: 0, 63, 3;
+  --borderWidth: '2px';
+  --borderStyle: 'solid';
+  --borderColor: (46, 125, 50)
+}

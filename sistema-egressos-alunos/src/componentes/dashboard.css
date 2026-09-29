@@ -44,8 +44,8 @@
 
 /* Título principal da página */
 .titulo-dashboard {
-  color: #1351b4;
-  border-bottom: 2px solid #1351b4;
+  color: #026902;
+  border-bottom: 2px solid #026902;
   padding-bottom: 8px;
   margin-bottom: 24px;
 }
@@ -74,7 +74,7 @@
 }
 
 .br-card .card-header h2 {
-  color: #1351b4;
+  color: #026902;
   font-size: 16px;
   margin-bottom: 8px;
 }
