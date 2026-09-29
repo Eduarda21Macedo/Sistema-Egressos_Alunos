@@ -5,7 +5,7 @@ import Dashboard from './componentes/dashboard';
 
 
 export default function App() {
-  const [paginaAtual, setPaginaAtual] = useState('menu');
+  const [paginaAtual, setPaginaAtual] = useState('dashboard');
   const [alunos, setAlunos] = useState([]);
   const [historico, setHistorico] = useState([]);
 
@@ -60,20 +60,16 @@ export default function App() {
     setPaginaAtual(pagina);
   };
 
-  return <div>
-    {paginaAtual === 'menu' && <Menu mudarPagina={mudarPagina} />}
-    {paginaAtual !== 'menu' && (
-      <button className="br-button meu-botao-cadastro" type="button" onClick={() => mudarPagina('menu')} style={{ margin: '16px' }}> ← Voltar</button>
-    )}
-     <div>
-    
-    {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} />}
-
+  return <div style = {{display: 'flex', minHeight: '100vh'}}>
+     <div style={{ width: '200px', borderRight: '1px solid #e0e0e0', backgroundColor: '#f8f8f8' }}>
+          <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} />
      </div>
-  
+
+    <div  style={{ flex: 1, padding: '16px'}}>
+     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
+    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} />}
+     </div>
   </div>;
 
-  
   
 }

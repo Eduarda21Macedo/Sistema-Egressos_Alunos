@@ -1,18 +1,24 @@
 import React from 'react';
 import './menu.css';
-function Menu({ mudarPagina }) {
-  return(<div style={{ display: 'flex',flexDirection: 'column',   justifyContent: 'center', alignItems: 'center',  minHeight: '100vh',gap: '24px'
-    }}>
-    <h1 style={{ fontSize: '36px', fontWeight: 'bold', margin: 0 }}>
-        Sistema de Acompanhamento de Alunos e Egressos
-      </h1>
+function Menu({ mudarPagina,paginaAtual }) {
+  return(
+    <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
+          <button
+            className={`br-button ${paginaAtual === 'dashboard' ? 'primary' : 'secondary'}`}
+            type="button"
+            onClick={() => mudarPagina('dashboard')}
+          >
+            Dashboard
+          </button>
+          <button
+            className={`br-button ${paginaAtual === 'cadastro' ? 'primary' : 'secondary'}`}
+            type="button"
+            onClick={() => mudarPagina('cadastro')}
+          >
+            Cadastro
+          </button>
+        </nav>
 
-   
-
-    <button className= "br-button meu-botao-cadastro" type="button" onClick={() => mudarPagina('cadastro')}>Cadastro</button>
-    <button className= "br-button meu-botao-cadastro" type="button"   onClick={() => mudarPagina('dashboard')}>Dashboard</button>
-  </div>
- 
 );
 }
 export default Menu;

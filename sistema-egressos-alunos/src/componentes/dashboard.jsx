@@ -153,125 +153,94 @@ const percentualAlemDoPrazo = alunosAtivos.length > 0? (alunosAlemDoPrazo.length
   });
 
 return (
+  <div className="container-lg my-4">
+    <div className="row mb-4">
+      <div className="col-12">
+        <h1 className="text-weight-bold text-up-03 border-bottom pb-2">Painel de Desempenho Acadêmico</h1>
+      </div>
+    </div>
 
-<div  className="container-lg my-4">
-      {/* Título Principal da Página */}
-      <div className="row mb-4">
-        <div className="col-12">
-          <h1 className="text-weight-bold text-up-03 border-bottom pb-2"> Painel de Desempenho Acadêmico</h1>
+    <div className="dashboard-grid">
+
+      <div className="br-card">
+        <div className="card-header">
+          <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
+        </div>
+        <div className="card-content">
+          <div className="grafico-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={mediasPorPeriodo}>
+                <XAxis dataKey="periodo" />
+                <YAxis />
+                <Tooltip />
+                <Bar dataKey="media" fill="#1351b4" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
       </div>
 
-    <div className="br-card">
+      <div className="br-card">
+        <div className="card-header">
+          <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
+        </div>
+        <div className="card-content">
+          <div className="grafico-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={mediaTrancamento}>
+                <XAxis dataKey="periodo" />
+                <YAxis />
+                <Tooltip />
+                <Bar dataKey="quantidade" fill="#13b429" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+          <div className="br-card card-compacto">
       <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
-            </div>
-            <div className="card-content">
-              <div style={{ width: '80%', height: 300 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={mediasPorPeriodo}>
-                    <XAxis dataKey="periodo" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="media" fill="#1351b4" /> {/* Azul GOV.BR */}
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div >
+        <h2 className="text-weight-bold text-up-01 m-0">Índice de Discentes Críticos</h2>
+      </div>
+      <div className="card-content card-numero">
+        <span className="valor">{discentesCriticos}</span>
+        <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
+      </div>
+    </div>
 
+    <div className="br-card card-compacto">
+      <div className="card-header">
+        <h2 className="text-weight-bold text-up-01 m-0">Discentes Além do Prazo</h2>
+      </div>
+      <div className="card-content card-numero">
+        <span className="valor">{alunosAlemDoPrazo.length}</span>
+        <span className="legenda">alunos além do prazo ({percentualAlemDoPrazo.toFixed(1)}%)</span>
+      </div>
+    </div>
 
-
-        <div className="row mb-4">
-        <div className="col-14 col-md-8 mb-4">
-          <div className="br-card h-100">
-            <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
-            </div>
-            <div className="card-content">
-              <div style={{ width: '100%', height: 300 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={mediaTrancamento}>
-                    <XAxis dataKey="periodo" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="media" fill="#13b429" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+      {dadosPorDisciplina.map(({ disciplina, dados }) => (
+        <div className="br-card" key={disciplina}>
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Reprovações em {disciplina}</h2>
+          </div>
+          <div className="card-content">
+            <div className="grafico-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={dados}>
+                  <XAxis dataKey="periodo" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="quantidade" fill="#89b413" />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
+      ))}
 
-
-      <div className="row mb-4">
-        <div className="col-14 col-md-8 mb-4">
-          <div className="br-card h-100">
-            <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Indice de Discentes Criticos</h2>
-            </div>
-            <div className="card-content">
-              <div className="card-content card-numero">
-               <span className="valor">{discentesCriticos}</span>
-               <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-
-
-        <div className="row mb-4">
-        <div className="col-14 col-md-8 mb-4">
-          <div className="br-card h-100">
-            <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Indice de Alunos Alem do Prazo</h2>
-            </div>
-            <div className="card-content">
-              <div style={{ width: '100%', height: 300 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={[{ periodo: 'Discentes Alem do Prazo', media: percentualAlemDoPrazo }]}>
-                    <XAxis dataKey="periodo" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="media" fill="#89b413" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-        </div>
-
-
- <div className="row mb-4">
-        <div className="col-14 col-md-8 mb-4">
-          <div className="br-card h-100">
-            <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Indice de Reprovados por Disciplina</h2>
-            </div>
-            <div className="card-content">
-              <div style={{ width: '100%', height: 300 }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dadosPorDisciplina}>
-                    <XAxis dataKey="periodo" />
-                    <YAxis />
-                    <Tooltip />
-                    <Bar dataKey="media" fill="#89b413" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-        </div>
-
-</div>
-</div>
-</div>
-</div>
-
- </div>
-
-
+    </div>
+  </div>
 );
+
 }
 export default Dashboard;
