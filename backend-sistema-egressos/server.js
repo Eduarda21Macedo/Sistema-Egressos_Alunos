@@ -97,7 +97,7 @@ if (erro) {
 //curl -X POST http://localhost:3001/dadosinstitucional -F "arquivo=@C:\Users\Eduarda Macedo\Downloads\matricula_componente_discente-1785453105844.csv"
 
 app.get('/dadosinstitucional', (req, res) => {
-  db.query('SELECT * FROM dados_institucional', (erro, resultado) => {
+  db.query('SELECT * FROM dadosinstitucional', (erro, resultado) => {
     console.log('Rota /dados foi chamada!',req.body);
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar dados institucional' });
@@ -132,7 +132,7 @@ app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
       linha.status_matricula
     ]);
 
-    const sql = 'INSERT INTO dados_institucional (id_discente_mascarado, codigo_componente, nome_componente, ano_matricula, periodo_matricula, status_matricula) VALUES ?';
+    const sql = 'INSERT INTO dadosinstitucional (id_discente_mascarado, codigo_componente, nome_componente, ano_matricula, periodo_matricula, status_matricula) VALUES ?';
 
     db.query(sql, [valores], (erro, resultado) => {
       if (erro) {
