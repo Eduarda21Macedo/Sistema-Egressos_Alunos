@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer} from  'recharts';
 import { calcularPeriodoIngresso, periodoParaAnos, calcularTempoDecorrido } from '../utils/periodo';
 import './dashboard.css';
-function Dashboard({ alunosDash,historicoDash }) {
+function Dashboard({ alunosDash,historicoDash, dadosInstitucionaisDash }) {
 
 
 const alunosFormados = alunosDash.filter((aluno) => aluno.status === 'formado');
@@ -139,18 +139,33 @@ const percentualAlemDoPrazo = alunosAtivos.length > 0? (alunosAlemDoPrazo.length
 
 //Taxa de retenção por disciplina
 
-  const disciplinasAlvo = ['Cálculo', 'Algoritmos', 'Estrutura de Dados'];
-  const periodosUnicos = [...new Set(historicoDash.map((registro) => registro.periodo))];
+const reprovacoesInstitucional = dadosInstitucionaisDash.filter(
+  (item) => item.status_matricula === 'REPROVADO'
+);
 
-  const dadosPorDisciplina = disciplinasAlvo.map((disciplina) => {
-    const porPeriodo = periodosUnicos.map((periodo) => {
-      const quantidade = historicoDash.filter((registro) =>
-        registro.periodo === periodo && getDisciplinas(registro).includes(disciplina)
-      ).length;
-      return { periodo, quantidade };
-    });
-    return { disciplina, dados: porPeriodo };
-  });
+const contagemPorAnoDisciplina = reprovacoesInstitucional.reduce((acumulador, item) => {
+  const chave = `${item.ano_matricula}-${item.nome_componente}`;
+  if (!acumulador[chave]) {
+    acumulador[chave] = { ano: item.ano_matricula, disciplina: item.nome_componente, quantidade: 0 };
+  }
+  acumulador[chave].quantidade++;
+  return acumulador;
+}, {});
+
+const listaContagem = Object.values(contagemPorAnoDisciplina);
+const anosUnicos = [...new Set(listaContagem.map((item) => item.ano))];
+
+const topDisciplinasPorAno = anosUnicos.map((ano) => {
+  const doAno = listaContagem.filter((item) => item.ano === ano);
+  const top5 = doAno.sort((a, b) => b.quantidade - a.quantidade).slice(0, 5);
+  return { ano, disciplinas: top5 };
+});
+
+const [anoSelecionado, setAnoSelecionado] = useState(anosUnicos[0] || null);
+
+const disciplinasDoAnoSelecionado = topDisciplinasPorAno.find(
+  (item) => item.ano === anoSelecionado
+)?.disciplinas || [];
 
 return (
   <div className="container-lg my-4">
@@ -218,25 +233,35 @@ return (
       </div>
     </div>
 
-      {dadosPorDisciplina.map(({ disciplina, dados }) => (
-        <div className="br-card" key={disciplina}>
-          <div className="card-header">
-            <h2 className="text-weight-bold text-up-01 m-0">Reprovações em {disciplina}</h2>
-          </div>
-          <div className="card-content">
-            <div className="grafico-container">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={dados}>
-                  <XAxis dataKey="periodo" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="quantidade" fill="#89b413" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-      ))}
+  <div className="br-card">
+  <div className="card-header">
+  <h2 className="text-weight-bold text-up-01 m-0">Disciplinas Mais Reprovadas</h2>
+  <select
+    className="br-select"
+    value={anoSelecionado || ''}
+    onChange={(e) => setAnoSelecionado(Number(e.target.value))}
+    style={{ marginTop: '8px', padding: '6px', maxWidth: '150px' }}
+  >
+    {anosUnicos.map((ano) => (
+      <option key={ano} value={ano}>
+        {ano}
+      </option>
+    ))}
+  </select>
+</div>
+  <div className="card-content">
+    <div className="grafico-container">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={disciplinasDoAnoSelecionado}>
+          <XAxis dataKey="disciplina" angle={-15} textAnchor="end" height={60} />
+          <YAxis />
+          <Tooltip />
+          <Bar dataKey="quantidade" fill="#88094f" />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  </div>
+</div>
 
     </div>
   </div>

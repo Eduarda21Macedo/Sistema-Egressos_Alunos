@@ -1,6 +1,10 @@
 const express = require('express');
 const mysql = require('mysql2');
 const cors = require('cors');
+const multer = require('multer');
+const xlsx = require('xlsx');
+const upload = multer({ storage: multer.memoryStorage() });
+
 
 const app = express();
 
@@ -71,6 +75,7 @@ app.get('/historico', (req, res) => {
 
 
 
+
 app.post('/historico',(req,res)=>{const { aluno_id, periodo, trancou, disciplinas_reprovadas} = req.body;
 console.log('Rota /historico foi chamada!', req.body);
 db.query  ('INSERT INTO historico_academico (aluno_id, periodo, trancou, disciplinas_reprovadas)VALUES (?,?,?,?)' ,
@@ -89,5 +94,99 @@ if (erro) {
 });
 
 
+//curl -X POST http://localhost:3001/dadosinstitucional -F "arquivo=@C:\Users\Eduarda Macedo\Downloads\matricula_componente_discente-1785453105844.csv"
+
+app.get('/dadosinstitucional', (req, res) => {
+  db.query('SELECT * FROM dados_institucional', (erro, resultado) => {
+    console.log('Rota /dados foi chamada!',req.body);
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar dados institucional' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+});
 
 
+app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
+  try {
+    const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+    const matricula_discente= workbook.SheetNames[0];
+    const planilha = workbook.Sheets[matricula_discente];
+    const linhas = xlsx.utils.sheet_to_json(planilha);
+
+    const linhasFiltradas = linhas.filter((linha) =>
+      linha.status_matricula === 'APROVADO' || linha.status_matricula === 'REPROVADO'
+    );
+
+    if (linhasFiltradas.length === 0) {
+      return res.status(400).json({ erro: 'Nenhuma linha válida (APROVADO/REPROVADO) encontrada na planilha.' });
+    }
+
+    const valores = linhasFiltradas.map((linha) => [
+      linha.id_discente_mascarado,
+      linha.codigo_componente,
+      linha.nome_componente,
+      linha.ano_matricula,
+      linha.periodo_matricula,
+      linha.status_matricula
+    ]);
+
+    const sql = 'INSERT INTO dados_institucional (id_discente_mascarado, codigo_componente, nome_componente, ano_matricula, periodo_matricula, status_matricula) VALUES ?';
+
+    db.query(sql, [valores], (erro, resultado) => {
+      if (erro) {
+        console.log('ERRO:', erro);
+        res.status(500).json({ erro: 'Erro ao importar histórico institucional' });
+      } else {
+        console.log('SUCESSO:', resultado);
+        res.status(200).json({ mensagem: `Importação concluída: ${resultado.affectedRows} linhas inseridas de ${linhas.length} no total.` });
+      }
+    });
+  } catch (erro) {
+    console.log('ERRO ao processar arquivo:', erro);
+    res.status(500).json({ erro: 'Erro ao processar o arquivo enviado.' });
+  }
+});
+
+app.post('/egresso', (req, res) => {
+  const {
+    nome,
+    matricula,
+    status,
+    dataIngresso,
+    dataConclusao,
+    cargo_atual,
+    modalidade
+  } = req.body;
+
+  const dataIngressoFinal = dataIngresso === '' ? null : dataIngresso;
+  const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
+
+  console.log('Rota /egressos foi chamada!', req.body);
+
+  db.query(
+    'INSERT INTO egresso (nome, matricula, status, dataIngresso, dataConclusao, cargo_atual, modalidade) VALUES (?,?,?,?,?,?,?)',
+    [nome, matricula, status, dataIngressoFinal, dataConclusaoFinal, cargo_atual, modalidade],
+    (erro, resultado) => {
+      if (erro) {
+        console.log('ERRO:', erro);
+        res.status(500).json({ erro: 'Erro ao cadastrar egresso' });
+      } else {
+        console.log('SUCESSO:', resultado);
+        res.status(201).json({ mensagem: 'Egresso cadastrado com sucesso!', id: resultado.insertId });
+      }
+    }
+  );
+});
+
+app.get('/egresso', (req, res) => {
+  db.query('SELECT * FROM egresso', (erro, resultado) => {
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar egresso' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+
+});

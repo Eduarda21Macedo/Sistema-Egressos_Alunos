@@ -15,7 +15,21 @@ function Menu({ mudarPagina,paginaAtual }) {
             type="button"
             onClick={() => mudarPagina('cadastro')}
           >
-            Cadastro
+            Cadastro do Aluno
+          </button>
+          <button
+            className={`br-button btn-custom-cor  ${paginaAtual === 'cadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
+            type="button"
+            onClick={() => mudarPagina('cadastroegresso')}
+          >
+            Cadastro do Egresso
+          </button>
+           <button
+            className={`br-button btn-custom-cor  ${paginaAtual === 'cadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
+            type="button"
+            onClick={() => mudarPagina('cadastro')}
+          >
+            Login
           </button>
         </nav>
 

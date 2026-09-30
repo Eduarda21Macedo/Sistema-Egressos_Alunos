@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { calcularPeriodoIngresso } from '../utils/periodo';
-import './formularioAluno.css';
+import './formulario.css';
 function FormularioAluno({ aoCadastrar }) {
   const [aluno, setAluno] = useState({
     nome: '',

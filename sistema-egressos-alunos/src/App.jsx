@@ -2,13 +2,16 @@ import { useState, useEffect } from 'react';
 import FormularioAluno from './componentes/formularioAluno';
 import Menu from './componentes/menu';
 import Dashboard from './componentes/dashboard';
+import FormularioEgresso from './componentes/formularioEgresso';
 
 
 export default function App() {
   const [paginaAtual, setPaginaAtual] = useState('dashboard');
   const [alunos, setAlunos] = useState([]);
   const [historico, setHistorico] = useState([]);
+  const [egresso,setEgresso] = useState([]);
 
+//acha os alunos
   useEffect( () => {
     async function fetchData() {
     const resposta = await fetch('http://localhost:3001/alunos');
@@ -17,6 +20,19 @@ export default function App() {
   }
     fetchData();
   }, []);
+
+//acha os egresso 
+
+
+
+useEffect(() => {
+  async function fetchegresso() {
+    const resposta = await fetch('http://localhost:3001/egresso');
+    const lista = await resposta.json();
+    setEgresso(lista);
+  }
+  fetchegresso();
+}, []);
 
 //busca de historico para jogar a rota no dashboard
   useEffect(() => {
@@ -28,6 +44,18 @@ export default function App() {
     }
     fetchHistorico();
   }, []);
+
+//busca de dados institucionais 
+  const [dadosInstitucionais, setDadosInstitucionais] = useState([]);
+
+useEffect(() => {
+  async function fetchDadosInstitucionais() {
+    const resposta = await fetch('http://localhost:3001/dadosinstitucional');
+    const lista = await resposta.json();
+    setDadosInstitucionais(lista);
+  }
+  fetchDadosInstitucionais();
+}, []);
 
   const aoCadastrar = async (novoAluno) => {
     console.log(novoAluno);
@@ -56,6 +84,20 @@ export default function App() {
 }
 
 
+const aoCadastrarEgresso = async (novoEgresso) => {
+  const resposta = await fetch('http://localhost:3001/egresso', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(novoEgresso)
+  });
+  const dados = await resposta.json();
+  setEgresso([...egresso, { ...novoEgresso, id: dados.id }]);
+};
+
+
+
   const mudarPagina = (pagina) => {
     setPaginaAtual(pagina);
   };
@@ -67,7 +109,8 @@ export default function App() {
 
     <div  style={{ flex: 1, padding: '16px'}}>
      {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} />}
+     {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais} />}
+      {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
      </div>
   </div>;
 
