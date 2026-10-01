@@ -109,7 +109,7 @@ const aoCadastrarEgresso = async (novoEgresso) => {
 
     <div  style={{ flex: 1, padding: '16px'}}>
      {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-     {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais} />}
+     {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais}  egressoDash={egresso} />}
       {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
      </div>
   </div>;

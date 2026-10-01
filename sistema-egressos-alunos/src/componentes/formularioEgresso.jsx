@@ -9,7 +9,10 @@ function FormularioEgresso({ aoCadastrarEgresso }) {
         dataIngresso: '',
         dataConclusao: '',
         cargo_atual: '',
-        modalidade:'presencial'
+        modalidade:'presencial',
+        nivel_cargo :'Não atua na área de TI',
+        localizacao: 'Nacional',
+        cargo_alinhado_area: 'Sim'
     });
 
 
@@ -23,11 +26,15 @@ const handleSubmit = (e) => {
       dataIngresso:egresso.dataIngresso, 
       dataConclusao:egresso.dataConclusao,
       cargo_atual:egresso.cargo_atual, 
-      modalidade:egresso.modalidade
+      modalidade:egresso.modalidade,
+      nivel_cargo:egresso.nivel_cargo,
+      localizacao:egresso.localizacao,
+      cargo_alinhado_area:egresso.cargo_alinhado_area
     };
     
     aoCadastrarEgresso(novoEgresso);
-    setEgresso({nome: '', matricula: '', status: 'empregado', dataIngresso: '',  dataConclusao: '',  cargo_atual: '',  modalidade: 'presencial'
+    setEgresso({nome: '', matricula: '', status: 'empregado', dataIngresso: '',  dataConclusao: '',  cargo_atual: '', 
+    modalidade: 'presencial',nivel_cargo : 'Não atua na área de TI',localizacao: 'Nacional', cargo_alinhado_area: 'Sim'
     });
   };
 
@@ -97,17 +104,34 @@ return (
                     <label>Cargo Atual: </label>
                     <input
                         type="text"
-                        value={egresso.cargo}
+                        value={egresso.cargo_atual}
                         onChange={(e) => setEgresso({ ...egresso, cargo_atual: e.target.value })}
                         disabled={egresso.status !== 'empregado'}
                     />
                 </div>
 
-                                <div>
+
+                <label>Nivel do Cargo: </label>
+                    <select
+            
+                    
+                        value={egresso.nivel_cargo}
+                        onChange={(e) => setEgresso({ ...egresso, nivel_cargo: e.target.value })}
+                        disabled={egresso.status !== 'empregado'} 
+                        >
+                        <option value="Não atua na área de TI">Não atua na área de TI</option>
+                        <option value="Estágio">Estágio</option>
+                        <option value="Júnior">Júnior</option>
+                        <option value="Pleno">Pleno</option>
+                        <option value="Sênior">Sênior</option>
+                         <option value="Gerência">Gerência</option>
+                    </select>
+
+                    <div>
                     <label>Modalidade: </label>
                     <select
-                        value={egresso.status}
-                        onChange={(e) => setEgresso({ ...egresso, status: e.target.value })}
+                        value={egresso.modalidade}
+                        onChange={(e) => setEgresso({ ...egresso, modalidade: e.target.value })}
                         disabled={egresso.status !== 'empregado'}
                     >
                         <option value="remoto">Remoto</option>
@@ -115,7 +139,33 @@ return (
                          <option value="hibrido">Hibrido</option>
                     </select>
                 </div>
+                
 
+                
+                    <div>
+                    <label>Localização: </label>
+                    <select
+                        value={egresso.localizacao}
+                        onChange={(e) => setEgresso({ ...egresso, localizacao: e.target.value })}
+                        disabled={egresso.status !== 'empregado'}
+                    >
+                        <option value="Nacional">Nacional</option>
+                        <option value="Internacional">Internacional</option>
+                        
+                    </select>
+                </div>
+
+                 <div>
+                    <label>Cargo está alinhado com área?: </label>
+                    <select
+                        value={egresso.cargo_alinhado_area}
+                        onChange={(e) => setEgresso({ ...egresso, cargo_alinhado_area: e.target.value })}
+                        disabled={egresso.status !== 'empregado'}
+                    >
+                        <option value="Sim">Sim</option>
+                        <option value="Não">Não</option>
+                    </select>
+                </div>
 
                 <button type="submit">Cadastrar Egresso</button>
             </form>

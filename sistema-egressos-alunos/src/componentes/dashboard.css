@@ -1,106 +1,112 @@
-  /* Espaçamento extra entre os cards, além do que o br-card já traz */
+ body {
+  background-color: #f8fafc;
+  color: #334155;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.titulo-dashboard {
+  color: #1351b4;
+  border-bottom: 2px solid #1351b4;
+  padding-bottom: 12px;
+  margin-bottom: 28px;
+  font-weight: 700;
+}
+   
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
 .br-card {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.2s ease;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 20px 20px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 100%;
 }
-
+  
 .br-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+  transform: translateY(-2px);
 }
 
-/* Cabeçalho dos cards do dashboard */
+.dashboard-grid > .br-card:nth-child(1) { grid-column: span 7; }
+.dashboard-grid > .br-card:nth-child(2) { grid-column: span 5; }
+
+.dashboard-grid > .br-card:nth-child(3) { grid-column: span 3; }
+.dashboard-grid > .br-card:nth-child(4) { grid-column: span 3; }
+.dashboard-grid > .br-card:nth-child(5) { grid-column: span 6; }
+
+.br-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  width: 70%;
+}
+
 .br-card .card-header h2 {
-  color: #000000;
-  font-size: 18px;
-  margin-bottom: 8px;
+  color: #1e293b;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
 }
 
-/* Cards de número único (Críticos, Além do Prazo) */
-.card-numero {
+card-content.card-numero {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 80px;
+  padding: 12px 12px;
   text-align: center;
-}
-
-.br-card.card-compacto {
-  height: auto;
-  align-self: start;
+  flex: 1;
 }
 
 .card-numero .valor {
-  font-size: 54px;
-  font-weight: bold;
+  font-size: 3rem; 
+  font-weight: 800;
   color: #88094f;
+  line-height: 1;
+  margin-bottom: 8px;
 }
 
 .card-numero .legenda {
-  font-size: 14px;
-  color: #666;
-  padding: 0 12px;
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
-/* Título principal da página */
-.titulo-dashboard {
-  color: #026902;
-  border-bottom: 2px solid #026902;
-  padding-bottom: 8px;
-  margin-bottom: 24px;
-}
-  .titulo-dashboard {
-  color: #1351b4;
-  border-bottom: 2px solid #1351b4;
-  padding-bottom: 8px;
-  margin-bottom: 24px;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.br-card {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.2s ease;
-  height: 100%;
-}
-
-.br-card:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-}
-
-.br-card .card-header h2 {
-  color: #026902;
-  font-size: 16px;
-  margin-bottom: 8px;
-}
 
 .grafico-container {
   width: 100%;
-  height: 220px;
+  height: 250px; 
 }
 
-.card-numero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 220px;
-  text-align: center;
+@media (max-width: 1024px) {
+  .dashboard-grid > .br-card:nth-child(1),
+  .dashboard-grid > .br-card:nth-child(2),
+  .dashboard-grid > .br-card:nth-child(5) {
+    grid-column: span 6;
+  }
 }
 
-.card-numero .valor {
-  font-size: 40px;
-  font-weight: bold;
-  color: #88094f;
-}
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
 
-.card-numero .legenda {
-  font-size: 13px;
-  color: #666;
-  padding: 0 12px;
+  .dashboard-grid > .br-card {
+    grid-column: span 1 !important;
+  }
 }

@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import {BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer} from  'recharts';
 import { calcularPeriodoIngresso, periodoParaAnos, calcularTempoDecorrido } from '../utils/periodo';
 import './dashboard.css';
-function Dashboard({ alunosDash,historicoDash, dadosInstitucionaisDash }) {
+function Dashboard({ alunosDash,historicoDash, dadosInstitucionaisDash,egressoDash }) {
 
+//Para indicadores de Alunos
 
 const alunosFormados = alunosDash.filter((aluno) => aluno.status === 'formado');
 const ParacadaAluno = alunosFormados.map((aluno) => {
@@ -167,6 +168,68 @@ const disciplinasDoAnoSelecionado = topDisciplinasPorAno.find(
   (item) => item.ano === anoSelecionado
 )?.disciplinas || [];
 
+
+
+//Para indicadores de Egressos
+//1- Media de Entrada no Mercado de Trabalho
+
+const egressosEmpregados = egressoDash.filter((egresso) => egresso.status === 'empregado');
+const ParacadaEgresso = egressosEmpregados.map((egresso) => {
+  const ingressoEgresso = new Date(egresso.dataIngresso);
+  const anoIngressoEgresso = ingressoEgresso.getFullYear();
+  const conclusaoEgresso = new Date(egresso.dataConclusao);
+  const diferencaEmMsEgresso = ingressoEgresso - conclusaoEgresso; // atenção à ordem, ver nota abaixo
+  const diferencaEmDiasEgresso = diferencaEmMsEgresso / (1000 * 60 * 60 * 24);
+  const mes = ingressoEgresso.getMonth() + 1;
+  const semestre = mes <= 6 ? '1' : '2';
+  const periodoIngresso = anoIngressoEgresso + '.' + semestre;
+  return { ...egresso, diferencaEmDiasEgresso, anoIngressoEgresso, periodoIngresso };
+});
+
+const somaDosDiasEgresso = ParacadaEgresso.reduce((acumulador, item) => acumulador + item.diferencaEmDiasEgresso, 0);
+const mediaEmDiasEgresso = ParacadaEgresso.length > 0 ? somaDosDiasEgresso / ParacadaEgresso.length : 0;
+const mediaEmMesesEgresso = mediaEmDiasEgresso / 30;
+
+
+//Taxa de Evasão por Empregabilidade
+
+
+
+const egressosDesempregados = egressoDash.filter((egresso) => egresso.status === 'desempregado');
+
+const taxaEvasaoEmpregabilidade = egressoDash.length > 0
+  ? (egressosDesempregados.length / egressoDash.length) * 100
+  : 0;
+
+
+
+//Taxa de Trabalhos internacionais e nacionais
+
+const contagemModalidadeLocalizacao = egressosEmpregados.reduce((acumulador, egresso) => {
+  const modalidade = egresso.modalidade || 'não informado';
+  const localizacao = egresso.localizacao || 'não informado';
+  const chave = `${modalidade} ${localizacao}`;
+  acumulador[chave] = (acumulador[chave] || 0) + 1;
+  return acumulador;
+}, {});
+
+const dadosModalidadeLocalizacao = Object.keys(contagemModalidadeLocalizacao).map((combinacao) => ({
+  combinacao,
+  quantidade: contagemModalidadeLocalizacao[combinacao]
+}));
+
+
+
+// Alinhamento do Cargo
+
+const egressosAlinhados = egressosEmpregados.filter(
+  (egresso) => egresso.cargo_alinhado_area === 'Sim'
+);
+
+const percentualAlinhado = egressosEmpregados.length > 0
+  ? (egressosAlinhados.length / egressosEmpregados.length) * 100
+  : 0;
+
 return (
   <div className="container-lg my-4">
     <div className="row mb-4">
@@ -262,6 +325,39 @@ return (
     </div>
   </div>
 </div>
+
+    <div className="br-card card-compacto">
+      <div className="card-header">
+        <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio para Inserção no Mercado</h2>
+      </div>
+      <div className="card-content card-numero">
+        <span className="valor">{mediaEmMesesEgresso.toFixed(1)}</span>
+        <span className="legenda">meses, em média, até o primeiro emprego</span>
+      </div>
+    </div>
+
+
+    <div className="br-card card-compacto">
+  <div className="card-header">
+    <h2 className="text-weight-bold text-up-01 m-0">Taxa de Evasão por Empregabilidade</h2>
+  </div>
+  <div className="card-content card-numero">
+    <span className="valor">{egressosDesempregados.length}</span>
+    <span className="legenda">egressos desempregados ({taxaEvasaoEmpregabilidade.toFixed(1)}%)</span>
+  </div>
+</div>
+
+    
+    <div className="br-card card-compacto">
+  <div className="card-header">
+    <h2 className="text-weight-bold text-up-01 m-0">Alinhamento do Cargo com a Formação</h2>
+  </div>
+  <div className="card-content card-numero">
+    <span className="valor">{egressosAlinhados.length}</span>
+    <span className="legenda">egressos em cargo alinhado ({percentualAlinhado.toFixed(1)}%)</span>
+  </div>
+</div>
+
 
     </div>
   </div>
