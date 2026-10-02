@@ -54,7 +54,7 @@ function LoginCoordenador({ aoLogar }) {
       setErro('Erro de conexão com o servidor.');
     }
   };
-    
+
 
 
   return (

@@ -240,7 +240,7 @@ return (
 
     <div className="dashboard-layout">
 
-      {/* COLUNA PRINCIPAL: gráficos grandes, empilhados */}
+      
       <div className="dashboard-main">
 
         <div className="br-card">
