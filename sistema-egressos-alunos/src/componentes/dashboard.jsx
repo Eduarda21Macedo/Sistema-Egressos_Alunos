@@ -244,7 +244,7 @@ return (
         <div className="card-header">
           <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
         </div>
-        <div className="card-content">
+        <div className="card-content ">
           <div className="grafico-container">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={mediasPorPeriodo}>
@@ -276,27 +276,9 @@ return (
         </div>
       </div>
 
-          <div className="br-card card-compacto">
-      <div className="card-header">
-        <h2 className="text-weight-bold text-up-01 m-0">Índice de Discentes Críticos</h2>
-      </div>
-      <div className="card-content card-numero">
-        <span className="valor">{discentesCriticos}</span>
-        <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
-      </div>
-    </div>
 
-    <div className="br-card card-compacto">
-      <div className="card-header">
-        <h2 className="text-weight-bold text-up-01 m-0">Discentes Além do Prazo</h2>
-      </div>
-      <div className="card-content card-numero">
-        <span className="valor">{alunosAlemDoPrazo.length}</span>
-        <span className="legenda">alunos além do prazo ({percentualAlemDoPrazo.toFixed(1)}%)</span>
-      </div>
-    </div>
 
-  <div className="br-card">
+        <div className="br-card">
   <div className="card-header">
   <h2 className="text-weight-bold text-up-01 m-0">Disciplinas Mais Reprovadas</h2>
   <select
@@ -325,6 +307,27 @@ return (
     </div>
   </div>
 </div>
+
+      <div className="br-card card-compacto">
+      <div className="card-header">
+        <h2 className="text-weight-bold text-up-01 m-0">Índice de Discentes Críticos</h2>
+      </div>
+      <div className="card-content card-numero">
+        <span className="valor">{discentesCriticos}</span>
+        <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
+      </div>
+    </div>
+
+    <div className="br-card card-compacto">
+      <div className="card-header">
+        <h2 className="text-weight-bold text-up-01 m-0">Discentes Além do Prazo</h2>
+      </div>
+      <div className="card-content card-numero">
+        <span className="valor">{alunosAlemDoPrazo.length}</span>
+        <span className="legenda">alunos além do prazo ({percentualAlemDoPrazo.toFixed(1)}%)</span>
+      </div>
+    </div>
+
 
     <div className="br-card card-compacto">
       <div className="card-header">

@@ -1,6 +1,6 @@
 import React from 'react';
 import './menu.css';
-function Menu({ mudarPagina,paginaAtual }) {
+function Menu({ mudarPagina,paginaAtual,coordenadorLogado }) {
   return(
     <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px' }}>
           <button
@@ -24,13 +24,15 @@ function Menu({ mudarPagina,paginaAtual }) {
           >
             Cadastro do Egresso
           </button>
-           <button
-            className={`br-button btn-custom-cor  ${paginaAtual === 'cadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
-            type="button"
-            onClick={() => mudarPagina('cadastro')}
-          >
-            Login
+          {coordenadorLogado ? (
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'importar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('importar')}>
+            Importar Dados
           </button>
+           ) : (
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'login' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('login')}>
+            Login 
+          </button>
+           )}
         </nav>
 
 );

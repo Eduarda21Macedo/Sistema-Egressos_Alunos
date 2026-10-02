@@ -3,6 +3,8 @@ import FormularioAluno from './componentes/formularioAluno';
 import Menu from './componentes/menu';
 import Dashboard from './componentes/dashboard';
 import FormularioEgresso from './componentes/formularioEgresso';
+import LoginCoordenador from './componentes/login';
+import ImportarDados from './componentes/importdados';
 
 
 export default function App() {
@@ -102,15 +104,30 @@ const aoCadastrarEgresso = async (novoEgresso) => {
     setPaginaAtual(pagina);
   };
 
+
+const [tokenCoordenador, setTokenCoordenador] = useState(null);
+const [nomeCoordenador, setNomeCoordenador] = useState('');
+
+const aoLogar = (token, nome) => {
+  setTokenCoordenador(token);
+  setNomeCoordenador(nome);
+  setPaginaAtual('dashboard');
+};
+
+
+
   return <div style = {{display: 'flex', minHeight: '100vh'}}>
      <div style={{ width: '200px', borderRight: '1px solid #e0e0e0', backgroundColor: '#f8f8f8' }}>
-          <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} />
+          <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} coordenadorLogado={!!tokenCoordenador} />
      </div>
 
     <div  style={{ flex: 1, padding: '16px'}}>
-     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-     {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais}  egressoDash={egresso} />}
-      {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
+    {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
+    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais}  egressoDash={egresso} />}
+    {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
+    {paginaAtual === 'login' && <LoginCoordenador aoLogar={aoLogar} />}
+    {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
+   
      </div>
   </div>;
 

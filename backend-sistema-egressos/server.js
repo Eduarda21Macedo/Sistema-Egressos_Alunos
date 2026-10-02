@@ -4,8 +4,8 @@ const cors = require('cors');
 const multer = require('multer');
 const xlsx = require('xlsx');
 const upload = multer({ storage: multer.memoryStorage() });
-
-
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const app = express();
 
 app.use(cors());
@@ -193,3 +193,95 @@ app.get('/egresso', (req, res) => {
   });
 
 });
+
+
+app.post('/coordenador/cadastro', async (req, res) => {
+  const { nome, email, senha } = req.body;
+
+  try {
+    const senhaHash = await bcrypt.hash(senha, 10);
+
+    db.query(
+      'INSERT INTO coordenador (nome, email, senha) VALUES (?, ?, ?)',
+      [nome, email, senhaHash],
+      (erro, resultado) => {
+        if (erro) {
+          console.log('ERRO:', erro);
+          if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ erro: 'Esse email já está cadastrado.' });
+          }
+          return res.status(500).json({ erro: 'Erro ao cadastrar coordenador.' });
+        }
+        console.log('SUCESSO:', resultado);
+        res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: resultado.insertId });
+      }
+    );
+  } catch (erro) {
+    console.log('ERRO ao gerar hash:', erro);
+    res.status(500).json({ erro: 'Erro ao processar senha.' });
+  }
+});
+
+const SEGREDO_JWT = 'Picanha-saladinha-12345';
+
+app.post('/coordenador/login', (req, res) => {
+  const { email, senha } = req.body;
+
+  db.query('SELECT * FROM coordenador WHERE email = ?', [email], async (erro, resultados) => {
+    if (erro) {
+      console.log('ERRO:', erro);
+      return res.status(500).json({ erro: 'Erro ao buscar coordenador.' });
+    }
+
+    if (resultados.length === 0) {
+      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
+    }
+
+    const coordenador = resultados[0];
+    const senhaCorreta = await bcrypt.compare(senha, coordenador.senha);
+
+    if (!senhaCorreta) {
+      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
+    }
+
+    const token = jwt.sign(
+      { id: coordenador.id, email: coordenador.email },
+      SEGREDO_JWT,
+      { expiresIn: '8h' }
+    );
+
+    res.status(200).json({ mensagem: 'Login realizado com sucesso!', token, nome: coordenador.nome });
+  });
+});
+
+
+
+app.get('/coordenador', verificarToken, (req, res) => {
+  db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+});
+
+function verificarToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({ erro: 'Token não fornecido.' });
+  }
+
+  const token = authHeader.split(' ')[1]; 
+
+  jwt.verify(token, SEGREDO_JWT, (erro, dadosDecodificados) => {
+    if (erro) {
+      return res.status(401).json({ erro: 'Token inválido ou expirado.' });
+    }
+    req.coordenador = dadosDecodificados;
+    next();
+  });
+}
+
+
