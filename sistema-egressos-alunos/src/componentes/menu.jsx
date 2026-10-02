@@ -8,29 +8,29 @@ function Menu({ mudarPagina,paginaAtual,coordenadorLogado }) {
             type="button"
             onClick={() => mudarPagina('dashboard')}
           >
-            Dashboard
+          Dashboard
           </button>
           <button
             className={`br-button btn-custom-cor  ${paginaAtual === 'cadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
             type="button"
             onClick={() => mudarPagina('cadastro')}
           >
-            Cadastro do Aluno
+          Cadastro do Aluno
           </button>
           <button
             className={`br-button btn-custom-cor  ${paginaAtual === 'cadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
             type="button"
             onClick={() => mudarPagina('cadastroegresso')}
           >
-            Cadastro do Egresso
+          Cadastro do Egresso
           </button>
           {coordenadorLogado ? (
           <button className={`br-button btn-custom-cor ${paginaAtual === 'importar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('importar')}>
-            Importar Dados
+          Importar Dados
           </button>
            ) : (
           <button className={`br-button btn-custom-cor ${paginaAtual === 'login' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('login')}>
-            Login 
+          Login 
           </button>
            )}
         </nav>

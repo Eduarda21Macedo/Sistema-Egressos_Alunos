@@ -4,7 +4,7 @@ const cors = require('cors');
 const multer = require('multer');
 const xlsx = require('xlsx');
 const upload = multer({ storage: multer.memoryStorage() });
-const bcrypt = require('bcrypt');
+const bcryptjs = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const app = express();
 
@@ -199,7 +199,7 @@ app.post('/coordenador/cadastro', async (req, res) => {
   const { nome, email, senha } = req.body;
 
   try {
-    const senhaHash = await bcrypt.hash(senha, 10);
+    const senhaHash = await bcryptjs.hash(senha, 10);
 
     db.query(
       'INSERT INTO coordenador (nome, email, senha) VALUES (?, ?, ?)',
@@ -238,7 +238,7 @@ app.post('/coordenador/login', (req, res) => {
     }
 
     const coordenador = resultados[0];
-    const senhaCorreta = await bcrypt.compare(senha, coordenador.senha);
+    const senhaCorreta = await bcryptjs.compare(senha, coordenador.senha);
 
     if (!senhaCorreta) {
       return res.status(401).json({ erro: 'Email ou senha incorretos.' });
@@ -283,5 +283,50 @@ function verificarToken(req, res, next) {
     next();
   });
 }
+
+
+app.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
+  try {
+    const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+    const situacaodiscente= workbook.SheetNames[0];
+    const planilha = workbook.Sheets[situacaodiscente];
+    const linhas = xlsx.utils.sheet_to_json(planilha);
+
+    const linhasFiltradas = linhas.filter((linha) =>
+      linha.status === 'TRANCADO' || linha.status === 'DESTRANCADO'
+    );
+
+    if (linhasFiltradas.length === 0) {
+      return res.status(400).json({ erro: 'Nenhuma linha válida (TRANCADO/DESTRANCADO) encontrada na planilha.' });
+    }
+
+    const valores = linhasFiltradas.map((linha) => [
+      linha.ano,
+      linha.periodo,
+      linha.ano_ingresso,
+      linha.periodo_ingresso,
+      linha.id_discente_mascarado,
+      linha.vinculo,
+      linha.status
+    ]);
+
+    const sql = 'INSERT INTO situacaodiscente (ano,	periodo,	ano_ingresso,	periodo_ingresso,	id_discente_mascarado,	vinculo,	status) VALUES ?';
+
+    db.query(sql, [valores], (erro, resultado) => {
+      if (erro) {
+        console.log('ERRO:', erro);
+        res.status(500).json({ erro: 'Erro ao importar histórico institucional' });
+      } else {
+        console.log('SUCESSO:', resultado);
+        res.status(200).json({ mensagem: `Importação concluída: ${resultado.affectedRows} linhas inseridas de ${linhas.length} no total.` });
+      }
+    });
+  } catch (erro) {
+    console.log('ERRO ao processar arquivo:', erro);
+    res.status(500).json({ erro: 'Erro ao processar o arquivo enviado.' });
+  }
+
+}
+)
 
 

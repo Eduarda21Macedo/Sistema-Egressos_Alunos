@@ -238,133 +238,138 @@ return (
       </div>
     </div>
 
-    <div className="dashboard-grid">
+    <div className="dashboard-layout">
 
-      <div className="br-card">
-        <div className="card-header">
-          <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
-        </div>
-        <div className="card-content ">
-          <div className="grafico-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mediasPorPeriodo}>
-                <XAxis dataKey="periodo" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="media" fill="#1351b4" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      <div className="br-card">
-        <div className="card-header">
-          <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
-        </div>
-        <div className="card-content">
-          <div className="grafico-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mediaTrancamento}>
-                <XAxis dataKey="periodo" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="quantidade" fill="#13b429" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-
+      {/* COLUNA PRINCIPAL: gráficos grandes, empilhados */}
+      <div className="dashboard-main">
 
         <div className="br-card">
-  <div className="card-header">
-  <h2 className="text-weight-bold text-up-01 m-0">Disciplinas Mais Reprovadas</h2>
-  <select
-    className="br-select"
-    value={anoSelecionado || ''}
-    onChange={(e) => setAnoSelecionado(Number(e.target.value))}
-    style={{ marginTop: '8px', padding: '6px', maxWidth: '150px' }}
-  >
-    {anosUnicos.map((ano) => (
-      <option key={ano} value={ano}>
-        {ano}
-      </option>
-    ))}
-  </select>
-</div>
-  <div className="card-content">
-    <div className="grafico-container">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={disciplinasDoAnoSelecionado}>
-          <XAxis dataKey="disciplina" angle={-15} textAnchor="end" height={60} />
-          <YAxis />
-          <Tooltip />
-          <Bar dataKey="quantidade" fill="#88094f" />
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  </div>
-</div>
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização</h2>
+          </div>
+          <div className="card-content">
+            <div className="grafico-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={mediasPorPeriodo}>
+                  <XAxis dataKey="periodo" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="media" fill="#1351b4" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
 
-      <div className="br-card card-compacto">
-      <div className="card-header">
-        <h2 className="text-weight-bold text-up-01 m-0">Índice de Discentes Críticos</h2>
+        <div className="br-card">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
+          </div>
+          <div className="card-content">
+            <div className="grafico-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={mediaTrancamento}>
+                  <XAxis dataKey="periodo" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="quantidade" fill="#13b429" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="br-card">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Disciplinas Mais Reprovadas</h2>
+            <select
+              className="br-select"
+              value={anoSelecionado || ''}
+              onChange={(e) => setAnoSelecionado(Number(e.target.value))}
+              style={{ marginTop: '8px', padding: '6px', maxWidth: '150px' }}
+            >
+              {anosUnicos.map((ano) => (
+                <option key={ano} value={ano}>
+                  {ano}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="card-content">
+            <div className="grafico-container">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={disciplinasDoAnoSelecionado}>
+                  <XAxis dataKey="disciplina" angle={-15} textAnchor="end" height={60} />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="quantidade" fill="#88094f" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
       </div>
-      <div className="card-content card-numero">
-        <span className="valor">{discentesCriticos}</span>
-        <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
+
+      {/* SIDEBAR: cards numéricos pequenos, empilhados */}
+      <div className="dashboard-sidebar">
+
+        <div className="br-card card-compacto">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Índice de Discentes Críticos</h2>
+          </div>
+          <div className="card-content card-numero">
+            <span className="valor">{discentesCriticos}</span>
+            <span className="legenda">alunos em situação crítica ({percentualCriticos}%)</span>
+          </div>
+        </div>
+
+        <div className="br-card card-compacto">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Discentes Além do Prazo</h2>
+          </div>
+          <div className="card-content card-numero">
+            <span className="valor">{alunosAlemDoPrazo.length}</span>
+            <span className="legenda">alunos além do prazo ({percentualAlemDoPrazo.toFixed(1)}%)</span>
+          </div>
+        </div>
+
+        <div className="br-card card-compacto">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio para Inserção no Mercado</h2>
+          </div>
+          <div className="card-content card-numero">
+            <span className="valor">{mediaEmMesesEgresso.toFixed(1)}</span>
+            <span className="legenda">meses, em média, até o primeiro emprego</span>
+          </div>
+        </div>
+
+        <div className="br-card card-compacto">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Taxa de Evasão por Empregabilidade</h2>
+          </div>
+          <div className="card-content card-numero">
+            <span className="valor">{egressosDesempregados.length}</span>
+            <span className="legenda">egressos desempregados ({taxaEvasaoEmpregabilidade.toFixed(1)}%)</span>
+          </div>
+        </div>
+
+        <div className="br-card card-compacto">
+          <div className="card-header">
+            <h2 className="text-weight-bold text-up-01 m-0">Alinhamento do Cargo com a Formação</h2>
+          </div>
+          <div className="card-content card-numero">
+            <span className="valor">{egressosAlinhados.length}</span>
+            <span className="legenda">egressos em cargo alinhado ({percentualAlinhado.toFixed(1)}%)</span>
+          </div>
+        </div>
+
       </div>
-    </div>
-
-    <div className="br-card card-compacto">
-      <div className="card-header">
-        <h2 className="text-weight-bold text-up-01 m-0">Discentes Além do Prazo</h2>
-      </div>
-      <div className="card-content card-numero">
-        <span className="valor">{alunosAlemDoPrazo.length}</span>
-        <span className="legenda">alunos além do prazo ({percentualAlemDoPrazo.toFixed(1)}%)</span>
-      </div>
-    </div>
-
-
-    <div className="br-card card-compacto">
-      <div className="card-header">
-        <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio para Inserção no Mercado</h2>
-      </div>
-      <div className="card-content card-numero">
-        <span className="valor">{mediaEmMesesEgresso.toFixed(1)}</span>
-        <span className="legenda">meses, em média, até o primeiro emprego</span>
-      </div>
-    </div>
-
-
-    <div className="br-card card-compacto">
-  <div className="card-header">
-    <h2 className="text-weight-bold text-up-01 m-0">Taxa de Evasão por Empregabilidade</h2>
-  </div>
-  <div className="card-content card-numero">
-    <span className="valor">{egressosDesempregados.length}</span>
-    <span className="legenda">egressos desempregados ({taxaEvasaoEmpregabilidade.toFixed(1)}%)</span>
-  </div>
-</div>
-
-    
-    <div className="br-card card-compacto">
-  <div className="card-header">
-    <h2 className="text-weight-bold text-up-01 m-0">Alinhamento do Cargo com a Formação</h2>
-  </div>
-  <div className="card-content card-numero">
-    <span className="valor">{egressosAlinhados.length}</span>
-    <span className="legenda">egressos em cargo alinhado ({percentualAlinhado.toFixed(1)}%)</span>
-  </div>
-</div>
-
 
     </div>
   </div>
 );
+
 
 }
 export default Dashboard;
