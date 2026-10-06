@@ -170,3 +170,22 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+
+.criticos-comparativo {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+
+.criticos-comparativo .valor {
+  display: block;
+  font-size: 36px;
+  font-weight: bold;
+  color: #1351b4; 
+}
+
+.criticos-comparativo .legenda {
+  margin: 0;
+}

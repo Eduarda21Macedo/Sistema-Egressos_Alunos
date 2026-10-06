@@ -329,6 +329,16 @@ app.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
 }
 )
 
+app.get('/situacaodiscente', (req, res) => {
+  db.query('SELECT * FROM situacaodiscente', (erro, resultado) => {
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar situação discente' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+});
+
 app.post('/discente', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
@@ -374,14 +384,135 @@ app.post('/discente', upload.single('arquivo'), (req, res) => {
 
 
 
+// alunos: ingresso + status
+app.get('/api/discente', (req, res) => {
+  
+     db.query(
+      `SELECT id_discente_mascarado, ano_ingresso, periodo_ingresso, status_atual
+       FROM discente`  ,(erro,resultado) => { // troque pelo nome real da tabela
+    if(erro){
+    console.error(erro);
+    res.status(500).json({ erro: 'Falha ao buscar discentes' });
+  }else{
+    res.status(200).json(resultado);
+  }
+});
+});
+
+// matrículas: uma linha por disciplina/período
+app.get('/api/matriculas', (req, res) => {
+  db.query(
+    `SELECT DISTINCT id_discente_mascarado, ano_matricula, periodo_matricula
+     FROM dadosinstitucional`            // troque pelo nome real da tabela
+  , (erro, resultado) => {
+    if(erro){
+      console.error(erro);
+      res.status(500).json({ erro: 'Falha ao buscar matrículas' });
+    }else{
+      res.status(200).json(resultado);
+    }
+  });
+});
+ 
 
 
+app.get('/alunos/alem-do-prazo', (req, res) => {
+  const anos = Number(req.query.anos) || 4;
+  const ano = Number(req.query.ano) || new Date().getFullYear();
+
+  const hoje = new Date().toISOString().slice(0, 10);
+  const fimDoAno = `${ano}-12-31`;
+  const dataRef = fimDoAno > hoje ? hoje : fimDoAno;
+
+  const sql = `
+    SELECT
+      COUNT(*) AS total,
+      COALESCE(SUM(dataIngresso <= DATE_SUB(?, INTERVAL ? YEAR)), 0) AS alem_prazo
+    FROM alunos
+    WHERE dataIngresso IS NOT NULL
+      AND dataIngresso <= ?
+      AND (dataConclusao IS NULL OR dataConclusao > ?)
+  `;
+
+  db.query(sql, [dataRef, anos, dataRef, dataRef], (erro, resultado) => {
+    if (erro) {
+      console.error(erro);
+      return res.status(500).json({ erro: 'Erro ao calcular indicador' });
+    }
+    const total = Number(resultado[0].total);
+    const quantidade = Number(resultado[0].alem_prazo);
+    res.status(200).json({
+      total,
+      quantidade,
+      percentual: total ? Number(((quantidade / total) * 100).toFixed(1)) : 0,
+    });
+  });
+});
+
+app.post('/discente-sexo', upload.single('arquivo'), (req, res) => {
+  try {
+    const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+    const planilha = workbook.Sheets[workbook.SheetNames[0]];
+    const linhas = xlsx.utils.sheet_to_json(planilha);
+
+    const unicos = new Map();
+    linhas.forEach((l) => {
+      if (l.id_discente_mascarado) unicos.set(String(l.id_discente_mascarado), l.sexo ?? null);
+    });
+    const valores = [...unicos.entries()];
+
+    if (valores.length === 0) {
+      return res.status(400).json({ erro: 'Nenhuma linha válida encontrada.' });
+    }
+
+    const sql = `INSERT INTO discente_sexo (id_discente_mascarado, sexo) VALUES ?
+                 ON DUPLICATE KEY UPDATE sexo = VALUES(sexo)`;
+
+    db.query(sql, [valores], (erro, resultado) => {
+      if (erro) {
+        console.log('ERRO:', erro);
+        return res.status(500).json({ erro: 'Erro ao importar sexo dos discentes' });
+      }
+      res.status(200).json({ mensagem: `${valores.length} discentes importados.` });
+    });
+  } catch (erro) {
+    console.log('ERRO ao processar arquivo:', erro);
+    res.status(500).json({ erro: 'Erro ao processar o arquivo enviado.' });
+  }
+});
 
 
+app.get('/api/ativos-por-ano', (req, res) => {
+  const ano = Number(req.query.ano);
 
+  const sql = `
+    SELECT discente_sexo, COUNT(DISTINCT m.id_discente_mascarado) AS quantidade
+    FROM dadosinstitucional m
+    LEFT JOIN discente_sexo d ON d.id_discente_mascarado = m.id_discente_mascarado    GROUP BY d.sexo
+    LEFT JOIN discente_sexo d
+    ON d.id_discente_mascarado COLLATE utf8mb4_general_ci
+   = m.id_discente_mascarado COLLATE utf8mb4_general_ci
+  `;
 
-
-
+  db.query(sql, [ano], (erro, resultado) => {
+    if (erro) {
+      console.error(erro);
+      return res.status(500).json({ erro: 'Erro ao buscar ativos por ano', detalhe: erro.sqlMessage });    }
+    let masculino = 0, feminino = 0, naoInformado = 0;
+    resultado.forEach((r) => {
+      const s = (r.sexo || '').toString().trim().toUpperCase();
+      if (s === 'M') masculino += r.quantidade;
+      else if (s === 'F') feminino += r.quantidade;
+      else naoInformado += r.quantidade;
+    });
+    res.status(200).json({
+      total: masculino + feminino + naoInformado,
+      masculino,
+      feminino,
+      naoInformado,
+    });
+  });
+});
 
 
 

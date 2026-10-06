@@ -5,6 +5,7 @@ import Dashboard from './componentes/dashboard';
 import FormularioEgresso from './componentes/formularioEgresso';
 import LoginCoordenador from './componentes/login';
 import ImportarDados from './componentes/importdados';
+import Depoimentos from './componentes/depoimentos';
 
 
 export default function App() {
@@ -12,6 +13,7 @@ export default function App() {
   const [alunos, setAlunos] = useState([]);
   const [historico, setHistorico] = useState([]);
   const [egresso,setEgresso] = useState([]);
+  const [depoimentos, setDepoimentos] = useState([]);
 
 //acha os alunos
   useEffect( () => {
@@ -114,6 +116,31 @@ const aoLogar = (token, nome) => {
   setPaginaAtual('dashboard');
 };
 
+const cadastroDepoimento = async (novoDepoimento) => {
+  const resposta = await fetch('http://localhost:3001/depoimentos', {
+    method: 'POST', 
+    headers: {
+      'Content-Type': 'application/json'
+    },  
+        body: JSON.stringify(novoDepoimento)
+  });
+  const dados = await resposta.json();
+  setDepoimentos([...depoimentos, { ...novoDepoimento, id: dados.id }]);
+
+  };
+
+
+const [situacaoDiscente, setSituacaoDiscente] = useState([]);
+  useEffect(() => {
+    async function fetchSituacaoDiscente() {
+      const resposta = await fetch('http://localhost:3001/situacaodiscente');
+      const lista = await resposta.json();
+      setSituacaoDiscente(lista);
+    }
+    fetchSituacaoDiscente();
+  }, []);
+
+
 
 
   return <div style = {{display: 'flex', minHeight: '100vh'}}>
@@ -123,10 +150,12 @@ const aoLogar = (token, nome) => {
 
     <div  style={{ flex: 1, padding: '16px'}}>
     {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais}  egressoDash={egresso} />}
+    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais} 
+     egressoDash={egresso} situacaoDiscenteDash={situacaoDiscente} />}
     {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
     {paginaAtual === 'login' && <LoginCoordenador aoLogar={aoLogar} />}
     {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
+    {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} />}
    
      </div>
   </div>;
