@@ -1,0 +1,39 @@
+.mural {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.mural-item {
+  border-left: 4px solid #1351b4;
+}
+
+.mural-egresso {
+  border-left-color: #1351b4;
+}
+
+.mural-aluno {
+  border-left-color: #168821;
+}
+
+.mural-texto {
+  font-style: italic;
+  margin-bottom: 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mural-autor {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.mural {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}

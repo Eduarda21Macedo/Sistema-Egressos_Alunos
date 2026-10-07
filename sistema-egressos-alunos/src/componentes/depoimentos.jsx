@@ -37,6 +37,7 @@ return(
     <select
       value={depoimento.tipo}
       onChange={(e) => setDepoimento({ ...depoimento, tipo: e.target.value })}
+      className = "meu-input-customizado"
     >
       <option value="aluno">Aluno</option>
       <option value="egresso">Egresso</option>
@@ -49,12 +50,15 @@ return(
   </div>
   <div>
     <label>Texto:</label>
-    <textarea
+    <textarea 
       value={depoimento.texto}
       onChange={(e) => setDepoimento({ ...depoimento, texto: e.target.value })}
+      className = "meu-input-customizado"
     />
   </div>
-  <button type="submit">Cadastrar</button>
+  <button className={`br-button btn-custom-cor`} type="submit">
+    Cadastrar
+  </button>
 </form>
 </div>
 </div>

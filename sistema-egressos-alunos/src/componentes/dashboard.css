@@ -23,11 +23,11 @@
 }
  
 .text-weight-bold {
-  font-weight: 700;
+  font-weight: 900;
 }
  
 .text-up-03 {
-  font-size: 26px;
+  font-size: 30px;
   color: #1a2233;
 }
  
@@ -84,7 +84,7 @@
 .card-header {
   padding: 16px 20px;
   border-bottom: 1px solid #f0f1f3;
-  background-color: #fafbfc;
+  background-color:#a8d0c5;
 }
  
 .card-header h2 {
@@ -188,4 +188,43 @@
 
 .criticos-comparativo .legenda {
   margin: 0;
+}
+
+
+
+/* Sobrescreve visual dos cards para ficar mais arredondado e suave */
+.br-card {
+  border-radius: 16px !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid #a8d0c6;
+}
+ 
+.card-header {
+  background-color: transparent !important;
+  border-bottom: none !important;
+  padding: 18px 20px 4px !important;
+}
+ 
+.card-header h2 {
+  font-size: 14px !important;
+  color: #6b7280 !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+ 
+.card-content {
+  padding: 8px 20px 20px !important;
+}
+ 
+.card-numero .valor {
+  color: #1a5c4a !important;
+  font-size: 32px !important;
+}
+ 
+.container-lg h1 {
+  font-size: 30px !important;
+  color: #1f2937 !important;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
 }

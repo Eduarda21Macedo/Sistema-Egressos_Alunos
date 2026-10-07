@@ -8,6 +8,7 @@ import ImportarDados from './componentes/importdados';
 import Depoimentos from './componentes/depoimentos';
 
 
+
 export default function App() {
   const [paginaAtual, setPaginaAtual] = useState('dashboard');
   const [alunos, setAlunos] = useState([]);
@@ -142,23 +143,40 @@ const [situacaoDiscente, setSituacaoDiscente] = useState([]);
 
 
 
+  useEffect(() => {
+  async function fetchDepoimentos() {
+    const resposta = await fetch('http://localhost:3001/depoimentos');
+    const lista = await resposta.json();
+    setDepoimentos(lista);
+  }
+  fetchDepoimentos();
+}, []);
 
-  return <div style = {{display: 'flex', minHeight: '100vh'}}>
-     <div style={{ width: '200px', borderRight: '1px solid #e0e0e0', backgroundColor: '#f8f8f8' }}>
-          <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} coordenadorLogado={!!tokenCoordenador} />
-     </div>
 
-    <div  style={{ flex: 1, padding: '16px'}}>
-    {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
-    {paginaAtual === 'dashboard' && <Dashboard alunosDash={alunos} historicoDash={historico} dadosInstitucionaisDash={dadosInstitucionais} 
-     egressoDash={egresso} situacaoDiscenteDash={situacaoDiscente} />}
-    {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
-    {paginaAtual === 'login' && <LoginCoordenador aoLogar={aoLogar} />}
-    {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
-    {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} />}
-   
-     </div>
-  </div>;
 
-  
+return (
+  <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f3f5f7', fontFamily: 'Arial, sans-serif' }}>
+    <div style={{ width: '220px', backgroundColor: '#1a5c4a', flexShrink: 0 }}>
+      <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} coordenadorLogado={!!tokenCoordenador} />
+    </div>
+
+    <div style={{ flex: 1, padding: '28px 32px', overflowY: 'auto' }}>
+      {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}
+      {paginaAtual === 'dashboard' && (
+        <Dashboard
+          alunosDash={alunos}
+          historicoDash={historico}
+          dadosInstitucionaisDash={dadosInstitucionais}
+          egressoDash={egresso}
+          situacaoDiscenteDash={situacaoDiscente}
+          depoimentosDash={depoimentos}
+        />
+      )}
+      {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
+      {paginaAtual === 'login' && <LoginCoordenador aoLogar={aoLogar} />}
+      {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
+      {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} />}
+    </div>
+  </div>
+);
 }

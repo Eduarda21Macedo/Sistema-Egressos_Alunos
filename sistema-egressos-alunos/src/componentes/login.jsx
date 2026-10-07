@@ -76,6 +76,7 @@ function LoginCoordenador({ aoLogar }) {
                 value={dados.nome}
                 onChange={(e) => setDados({ ...dados, nome: e.target.value })}
                 required
+                className="meu-input-customizado"
               />
             </div>
           )}
@@ -87,6 +88,7 @@ function LoginCoordenador({ aoLogar }) {
               value={dados.email}
               onChange={(e) => setDados({ ...dados, email: e.target.value })}
               required
+              className="meu-input-customizado"
             />
           </div>
 
@@ -97,6 +99,7 @@ function LoginCoordenador({ aoLogar }) {
               value={dados.senha}
               onChange={(e) => setDados({ ...dados, senha: e.target.value })}
               required
+              className="meu-input-customizado"
             />
           </div>
 
@@ -107,7 +110,7 @@ function LoginCoordenador({ aoLogar }) {
           </button>
         </form>
 
-        <p style={{ marginTop: '12px' }}>
+        <p style={{ marginTop: '16px' }}>
           {modoCadastro ? 'Já tem conta? ' : 'Ainda não tem conta? '}
           <button
             type="button"

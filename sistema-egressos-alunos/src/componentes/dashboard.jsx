@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, ResponsiveContainer } from 'recharts';
 import { calcularPeriodoIngresso, periodoParaAnos, calcularTempoDecorrido, IndicadorIntegralizacao } from '../utils/periodo';
 import './dashboard.css';
+import MuralDepoimentos from './muraldepoimentos';
 
-function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egressoDash, situacaoDiscenteDash
-}) {
+function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egressoDash, situacaoDiscenteDash, depoimentosDash = [] }) {
 
   //Para indicadores de Media de Integralização para alunos
 
@@ -402,16 +402,16 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   const [anoAtivos, setAnoAtivos] = useState(anosInstitucionalUnicos[0] || null);
   const [ativosAno, setAtivosAno] = useState({ total: 0, masculino: 0, feminino: 0, naoInformado: 0 });
 
- useEffect(() => {
-  if (!anoAtivos) return;
-  fetch(`http://localhost:3001/api/ativos-por-ano?ano=${anoAtivos}`)
-    .then((r) => {
-      if (!r.ok) throw new Error('Erro ' + r.status);
-      return r.json();
-    })
-    .then(setAtivosAno)
-    .catch((err) => console.error('Ativos por ano:', err));
-}, [anoAtivos]);
+  useEffect(() => {
+    if (!anoAtivos) return;
+    fetch(`http://localhost:3001/api/ativos-por-ano?ano=${anoAtivos}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('Erro ' + r.status);
+        return r.json();
+      })
+      .then(setAtivosAno)
+      .catch((err) => console.error('Ativos por ano:', err));
+  }, [anoAtivos]);
 
   const [anoEgressoSel, setAnoEgressoSel] = useState('todos');
   const anosEgresso = [...new Set(
@@ -422,23 +422,48 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     ? egressoDash.length
     : egressoDash.filter((e) => new Date(e.dataConclusao).getFullYear() === Number(anoEgressoSel)).length;
 
-useEffect(() => {
-  if (anosInstitucionalUnicos.length === 0) return;
-  const maisRecente = anosInstitucionalUnicos[anosInstitucionalUnicos.length - 1];
-  setAnoAtivos((atual) => atual ?? maisRecente);
-  setAnoCriticoSelecionado((atual) => atual ?? maisRecente);
-}, [anosInstitucionalUnicos.length]);
+  useEffect(() => {
+    if (anosInstitucionalUnicos.length === 0) return;
+    const maisRecente = anosInstitucionalUnicos[anosInstitucionalUnicos.length - 1];
+    setAnoAtivos((atual) => atual ?? maisRecente);
+    setAnoCriticoSelecionado((atual) => atual ?? maisRecente);
+  }, [anosInstitucionalUnicos.length]);
 
-useEffect(() => {
-  if (anosUnicos.length === 0) return;
-  setAnoSelecionado((atual) => atual ?? anosUnicos[anosUnicos.length - 1]);
-}, [anosUnicos.length]);
-
-
+  useEffect(() => {
+    if (anosUnicos.length === 0) return;
+    setAnoSelecionado((atual) => atual ?? anosUnicos[anosUnicos.length - 1]);
+  }, [anosUnicos.length]);
 
 
 
 
+
+  const [egressosPorAno, setEgressosPorAno] = useState([]);
+  const [anoEgressoInst, setAnoEgressoInst] = useState(null);
+
+  useEffect(() => {
+    fetch('http://localhost:3001/egresso-institucional/por-ano')
+      .then((r) => {
+        if (!r.ok) throw new Error('Erro ' + r.status);
+        return r.json();
+      })
+      .then((lista) => {
+        // o MySQL devolve SUM como texto, então converto para número
+        const dados = lista.map((i) => ({
+          ano: Number(i.ano),
+          quantidade: Number(i.quantidade),
+          feminino: Number(i.feminino),
+          masculino: Number(i.masculino),
+        }));
+        setEgressosPorAno(dados);
+        if (dados.length) setAnoEgressoInst(dados[dados.length - 1].ano); // ano mais recente
+      })
+      .catch((err) => console.error('Egressos por ano:', err));
+  }, []);
+
+  const egressoDoAno = egressosPorAno.find((e) => e.ano === anoEgressoInst)
+    || { quantidade: 0, feminino: 0, masculino: 0 };
+  const egressoSemSexo = egressoDoAno.quantidade - egressoDoAno.feminino - egressoDoAno.masculino;
 
 
 
@@ -449,7 +474,7 @@ useEffect(() => {
     <div className="container-lg my-4">
       <div className="row mb-4">
         <div className="col-12">
-          <h1 className="text-weight-bold text-up-03 border-bottom pb-2">Painel de Desempenho Acadêmico</h1>
+          <h1 className="text-weight-bold text-up-03 border-bottom pb-2">INDICADORES ACADÊMICO</h1>
         </div>
       </div>
 
@@ -523,6 +548,16 @@ useEffect(() => {
                 </ResponsiveContainer>
               </div>
             </div>
+
+
+          </div>
+          <div className="br-card" style={{ marginTop: '16px' }}>
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Mural de Depoimentos</h2>
+            </div>
+            <div className="card-content">
+              <MuralDepoimentos depoimentos={depoimentosDash} />
+            </div>
           </div>
 
         </div>
@@ -564,22 +599,31 @@ useEffect(() => {
 
           <div className="br-card card-compacto">
             <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Egressos</h2>
+              <h2 className="text-weight-bold text-up-01 m-0">Egressos por Ano</h2>
             </div>
-            <div className="card-content card-numero">
-              <span className="valor">{totalEgressos}</span>
-              <span className="legenda">
-                {anoEgressoSel === 'todos' ? 'egressos cadastrados' : `egressos em ${anoEgressoSel}`}
-              </span>
+            <div className="card-content">
+              <div className="criticos-comparativo">
+                <div>
+                  <span className="valor">{egressoDoAno.feminino}</span>
+                  <span className="legenda">Feminino</span>
+                </div>
+                <div>
+                  <span className="valor">{egressoDoAno.masculino}</span>
+                  <span className="legenda">Masculino</span>
+                </div>
+              </div>
+              <p style={{ fontSize: '12px', marginTop: '6px' }}>
+                Total em {anoEgressoInst || '—'}: {egressoDoAno.quantidade}
+                {egressoSemSexo > 0 && ` (${egressoSemSexo} sem sexo informado)`}
+              </p>
               <select
                 className="br-select"
-                value={anoEgressoSel}
-                onChange={(e) => setAnoEgressoSel(e.target.value)}
+                value={anoEgressoInst || ''}
+                onChange={(e) => setAnoEgressoInst(Number(e.target.value))}
                 style={{ marginTop: '8px', padding: '4px', width: '100%' }}
               >
-                <option value="todos">Todos os anos</option>
-                {anosEgresso.map((ano) => (
-                  <option key={ano} value={ano}>{ano}</option>
+                {egressosPorAno.map((e) => (
+                  <option key={e.ano} value={e.ano}>{e.ano}</option>
                 ))}
               </select>
             </div>
@@ -669,11 +713,15 @@ useEffect(() => {
             </div>
           </div>
 
-        </div>
 
+
+
+        </div> {/* fim do dashboard-layout */}
       </div>
 
     </div>
+
+
   );
 }
 export default Dashboard;
