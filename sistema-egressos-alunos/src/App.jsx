@@ -155,10 +155,9 @@ const [situacaoDiscente, setSituacaoDiscente] = useState([]);
 
 
 return (
-  <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f3f5f7', fontFamily: 'Arial, sans-serif' }}>
-    <div style={{ width: '220px', backgroundColor: '#1a5c4a', flexShrink: 0 }}>
+  <div style={{  display: 'flex', flexDirection: 'column', minHeight: '100vh', backgroundColor: '#f3f5f7', fontFamily: 'Arial, sans-serif' }}>
       <Menu mudarPagina={mudarPagina} paginaAtual={paginaAtual} coordenadorLogado={!!tokenCoordenador} />
-    </div>
+
 
     <div style={{ flex: 1, padding: '28px 32px', overflowY: 'auto' }}>
       {paginaAtual === 'cadastro' && <FormularioAluno aoCadastrar={aoCadastrar} />}

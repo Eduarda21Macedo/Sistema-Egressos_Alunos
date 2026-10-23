@@ -31,8 +31,15 @@ db.connect((erro) => {
   }
 });
 
+const rateLimit = require('express-rate-limit');
 
-app.post('/alunos', (req, res) => {
+const limiteEnvio = rateLimit({
+  windowMs: 15 * 60 * 1000, // janela de 15 minutos
+  max: 10,                  // até 10 envios por IP nessa janela
+  message: { erro: 'Muitas tentativas. Tente novamente mais tarde.' },
+});
+
+app.post('/alunos', limiteEnvio, (req, res) => {
   const { nome, matricula, status, dataIngresso, dataConclusao ,periodo_ingresso} = req.body;
   const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
   console.log('Rota /alunos foi chamada!');
@@ -51,6 +58,37 @@ app.post('/alunos', (req, res) => {
     }
   );
 });
+
+app.post('/coordenador/login', (req, res) => {
+  const { email, senha } = req.body;
+
+  db.query('SELECT * FROM coordenador WHERE email = ?', [email], async (erro, resultados) => {
+    if (erro) {
+      console.log('ERRO:', erro);
+      return res.status(500).json({ erro: 'Erro ao buscar coordenador.' });
+    }
+
+    if (resultados.length === 0) {
+      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
+    }
+
+    const coordenador = resultados[0];
+    const senhaCorreta = await bcrypt.compare(senha, coordenador.senha);
+
+    if (!senhaCorreta) {
+      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
+    }
+
+    const token = jwt.sign(
+      { id: coordenador.id, email: coordenador.email },
+      SEGREDO_JWT,
+      { expiresIn: '8h' }
+    );
+
+    res.status(200).json({ mensagem: 'Login realizado com sucesso!', token, nome: coordenador.nome });
+  });
+});
+
 app.get('/alunos', (req, res) => {
   db.query('SELECT * FROM alunos', (erro, resultado) => {
     if (erro) {
@@ -73,27 +111,27 @@ app.get('/historico', (req, res) => {
   });
 });
 
+app.post('/historico', (req, res) => {
+  const { aluno_id, periodo, trancou, disciplinas_reprovadas } = req.body;
 
+  db.query(
+    "SELECT id FROM alunos WHERE id = ? AND validacao = 'pendente'",
+    [aluno_id],
+    (erro, r) => {
+      if (erro) return res.status(500).json({ erro: 'Erro ao verificar aluno' });
+      if (r.length === 0) return res.status(403).json({ erro: 'Aluno não encontrado ou já validado.' });
 
-
-app.post('/historico',(req,res)=>{const { aluno_id, periodo, trancou, disciplinas_reprovadas} = req.body;
-console.log('Rota /historico foi chamada!', req.body);
-db.query  ('INSERT INTO historico_academico (aluno_id, periodo, trancou, disciplinas_reprovadas)VALUES (?,?,?,?)' ,
-[aluno_id, periodo, trancou, JSON.stringify(disciplinas_reprovadas)],(erro,resultado)=>{
-
-if (erro) {
-      console.log('ERRO:', erro);
-        res.status(500).json({ erro: 'Erro ao mostrar histórico acadêmico' });
-      } else {
-      console.log('SUCESSO:', resultado);
-
-        res.status(200).json({ mensagem: 'Histórico acadêmico cadastrado com sucesso!', id: resultado.insertId });
-      }
+      db.query(
+        'INSERT INTO historico_academico (aluno_id, periodo, trancou, disciplinas_reprovadas) VALUES (?,?,?,?)',
+        [aluno_id, periodo, trancou, JSON.stringify(disciplinas_reprovadas)],
+        (erro2, resultado) => {
+          if (erro2) return res.status(500).json({ erro: 'Erro ao cadastrar histórico acadêmico' });
+          res.status(200).json({ mensagem: 'Histórico acadêmico cadastrado com sucesso!', id: resultado.insertId });
+        }
+      );
     }
   );
 });
-
-
 
 app.get('/dadosinstitucional', (req, res) => {
   db.query('SELECT * FROM dadosinstitucional', (erro, resultado) => {
@@ -105,7 +143,6 @@ app.get('/dadosinstitucional', (req, res) => {
     }
   });
 });
-
 
 app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
   try {
@@ -148,7 +185,7 @@ app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
   }
 });
 
-app.post('/egresso', (req, res) => {
+app.post('/egresso', limiteEnvio, (req, res) => {
   const {
     nome,
     matricula,
@@ -192,96 +229,6 @@ app.get('/egresso', (req, res) => {
   });
 
 });
-
-
-app.post('/coordenador/cadastro', async (req, res) => {
-  const { nome, email, senha } = req.body;
-
-  try {
-    const senhaHash = await bcrypt.hash(senha, 10);
-
-    db.query(
-      'INSERT INTO coordenador (nome, email, senha) VALUES (?, ?, ?)',
-      [nome, email, senhaHash],
-      (erro, resultado) => {
-        if (erro) {
-          console.log('ERRO:', erro);
-          if (erro.code === 'ER_DUP_ENTRY') {
-            return res.status(400).json({ erro: 'Esse email já está cadastrado.' });
-          }
-          return res.status(500).json({ erro: 'Erro ao cadastrar coordenador.' });
-        }
-        console.log('SUCESSO:', resultado);
-        res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: resultado.insertId });
-      }
-    );
-  } catch (erro) {
-    console.log('ERRO ao gerar hash:', erro);
-    res.status(500).json({ erro: 'Erro ao processar senha.' });
-  }
-});
-
-const SEGREDO_JWT = 'Picanha-saladinha-12345';
-
-app.post('/coordenador/login', (req, res) => {
-  const { email, senha } = req.body;
-
-  db.query('SELECT * FROM coordenador WHERE email = ?', [email], async (erro, resultados) => {
-    if (erro) {
-      console.log('ERRO:', erro);
-      return res.status(500).json({ erro: 'Erro ao buscar coordenador.' });
-    }
-
-    if (resultados.length === 0) {
-      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
-    }
-
-    const coordenador = resultados[0];
-    const senhaCorreta = await bcrypt.compare(senha, coordenador.senha);
-
-    if (!senhaCorreta) {
-      return res.status(401).json({ erro: 'Email ou senha incorretos.' });
-    }
-
-    const token = jwt.sign(
-      { id: coordenador.id, email: coordenador.email },
-      SEGREDO_JWT,
-      { expiresIn: '8h' }
-    );
-
-    res.status(200).json({ mensagem: 'Login realizado com sucesso!', token, nome: coordenador.nome });
-  });
-});
-
-
-
-app.get('/coordenador', verificarToken, (req, res) => {
-  db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {
-    if (erro) {
-      res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
-    } else {
-      res.status(200).json(resultado);
-    }
-  });
-});
-
-function verificarToken(req, res, next) {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({ erro: 'Token não fornecido.' });
-  }
-
-  const token = authHeader.split(' ')[1]; 
-
-  jwt.verify(token, SEGREDO_JWT, (erro, dadosDecodificados) => {
-    if (erro) {
-      return res.status(401).json({ erro: 'Token inválido ou expirado.' });
-    }
-    req.coordenador = dadosDecodificados;
-    next();
-  });
-}
 
 
 app.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
@@ -346,7 +293,7 @@ app.post('/discente', upload.single('arquivo'), (req, res) => {
     const linhas = xlsx.utils.sheet_to_json(planilha);
 
     const linhasFiltradas = linhas.filter((linha) =>
-      linha.statu_atual === 'CONCLUÍDO' || linha.status_atual === 'CANCELADO'
+      linha.status_atual === 'CONCLUÍDO' || linha.status_atual === 'CANCELADO'
     );
 
     if (linhasFiltradas.length === 0) {
@@ -380,9 +327,6 @@ app.post('/discente', upload.single('arquivo'), (req, res) => {
 }
 )
 
-
-
-
 // alunos: ingresso + status
 app.get('/api/discente', (req, res) => {
   
@@ -413,8 +357,6 @@ app.get('/api/matriculas', (req, res) => {
   });
 });
  
-
-
 app.get('/alunos/alem-do-prazo', (req, res) => {
   const anos = Number(req.query.anos) || 4;
   const ano = Number(req.query.ano) || new Date().getFullYear();
@@ -480,7 +422,6 @@ app.post('/discente-sexo', upload.single('arquivo'), (req, res) => {
   }
 });
 
-
 app.get('/api/ativos-por-ano', (req, res) => {
   const ano = Number(req.query.ano);
 
@@ -517,9 +458,7 @@ app.get('/api/ativos-por-ano', (req, res) => {
   });
 });
 
-
-
-app.post('/depoimentos', (req, res) => {
+app.post('/depoimentos', limiteEnvio, (req, res) => {
   const { tipo, texto } = req.body;
 
   const tipoNormalizado = (tipo || '').toString().trim().toLowerCase();
@@ -545,18 +484,13 @@ app.post('/depoimentos', (req, res) => {
 
 app.get('/depoimentos', (req, res) => {
   db.query(
-    'SELECT id, tipo, texto FROM depoimentos ORDER BY id DESC',
+    "SELECT id, tipo, texto FROM depoimentos WHERE validacao = 'aprovado' ORDER BY id DESC",
     (erro, resultado) => {
-      if (erro) {
-        return res.status(500).json({ erro: 'Erro ao buscar depoimentos', detalhe: erro.sqlMessage });
-      }
+      if (erro) return res.status(500).json({ erro: 'Erro ao buscar depoimentos' });
       res.status(200).json(resultado);
     }
   );
 });
-
-
-
 
 app.post('/egressoconcluido', upload.single('arquivo'), (req, res) => {
   try {
@@ -601,8 +535,6 @@ app.post('/egressoconcluido', upload.single('arquivo'), (req, res) => {
 
 }
 )
-
-
 
 const norm = (s) =>
   (s ?? '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
@@ -688,7 +620,6 @@ app.post('/egresso-institucional', upload.single('arquivo'), (req, res) => {
   }
 });
 
-
 // concluídos por ano, com divisão por sexo
 app.get('/egresso-institucional/por-ano', (req, res) => {
   const sql = `
@@ -711,6 +642,122 @@ app.get('/egresso-institucional/por-ano', (req, res) => {
       });
     }
     res.status(200).json(resultado);
+  });
+});
+
+app.get('/noticias', (req, res) => {
+  db.query('SELECT * FROM noticias ORDER BY criado_em DESC', (erro, resultado) => {
+    if (erro) return res.status(500).json({ erro: 'Erro ao buscar notícias' });
+    res.status(200).json(resultado);
+  });
+});
+
+const SEGREDO_JWT = 'Picanha-saladinha-48589';
+
+function verificarToken(req, res, next) {
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).json({ erro: 'Token não fornecido.' });
+  }
+
+  const token = authHeader.split(' ')[1]; 
+
+  jwt.verify(token, SEGREDO_JWT, (erro, dadosDecodificados) => {
+    if (erro) {
+      return res.status(401).json({ erro: 'Token inválido ou expirado.' });
+    }
+    req.coordenador = dadosDecodificados;
+    next();
+  });
+}
+
+app.use(verificarToken);
+
+app.get('/coordenador', verificarToken, (req, res) => {
+  db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {
+    if (erro) {
+      res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
+    } else {
+      res.status(200).json(resultado);
+    }
+  });
+});
+
+app.post('/coordenador/cadastro', async (req, res) => {
+  const { nome, email, senha } = req.body;
+
+  try {
+    const senhaHash = await bcrypt.hash(senha, 10);
+
+    db.query(
+      'INSERT INTO coordenador (nome, email, senha) VALUES (?, ?, ?)',
+      [nome, email, senhaHash],
+      (erro, resultado) => {
+        if (erro) {
+          console.log('ERRO:', erro);
+          if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ erro: 'Esse email já está cadastrado.' });
+          }
+          return res.status(500).json({ erro: 'Erro ao cadastrar coordenador.' });
+        }
+        console.log('SUCESSO:', resultado);
+        res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: resultado.insertId });
+      }
+    );
+  } catch (erro) {
+    console.log('ERRO ao gerar hash:', erro);
+    res.status(500).json({ erro: 'Erro ao processar senha.' });
+  }
+});
+
+// pendentes e validação (mesmas rotas para alunos, egresso e depoimentos)
+['alunos', 'egresso', 'depoimentos'].forEach((tabela) => {
+  app.get(`/${tabela}/pendentes`, (req, res) => {
+    db.query(`SELECT * FROM ${tabela} WHERE validacao = 'pendente'`, (erro, resultado) => {
+      if (erro) return res.status(500).json({ erro: 'Erro ao buscar pendentes' });
+      res.status(200).json(resultado);
+    });
+  });
+
+  app.patch(`/${tabela}/:id/validacao`, (req, res) => {
+    const { validacao } = req.body;
+    if (!['aprovado', 'rejeitado'].includes(validacao)) {
+      return res.status(400).json({ erro: 'Use "aprovado" ou "rejeitado".' });
+    }
+    db.query(`UPDATE ${tabela} SET validacao = ? WHERE id = ?`, [validacao, req.params.id], (erro, r) => {
+      if (erro) return res.status(500).json({ erro: 'Erro ao validar' });
+      if (r.affectedRows === 0) return res.status(404).json({ erro: 'Registro não encontrado' });
+      res.status(200).json({ mensagem: `Registro ${validacao}.` });
+    });
+  });
+});
+
+// atualizar cadastro de aluno
+app.put('/alunos/:id', (req, res) => {
+  const { nome, matricula, status, dataIngresso, dataConclusao, periodo_ingresso } = req.body;
+  const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
+
+  db.query(
+    'UPDATE alunos SET nome=?, matricula=?, status=?, dataIngresso=?, dataConclusao=?, periodo_ingresso=? WHERE id=?',
+    [nome, matricula, status, dataIngresso, dataConclusaoFinal, periodo_ingresso, req.params.id],
+    (erro, r) => {
+      if (erro) return res.status(500).json({ erro: 'Erro ao atualizar aluno' });
+      if (r.affectedRows === 0) return res.status(404).json({ erro: 'Aluno não encontrado' });
+      res.status(200).json({ mensagem: 'Aluno atualizado!' });
+    }
+  );
+});
+
+// cadastrar notícia
+app.post('/noticias', (req, res) => {
+  const { titulo, texto } = req.body;
+  if (!titulo?.trim() || !texto?.trim()) {
+    return res.status(400).json({ erro: 'Título e texto são obrigatórios.' });
+  }
+  db.query('INSERT INTO noticias (titulo, texto) VALUES (?, ?)', [titulo.trim(), texto.trim()], (erro, r) => {
+    if (erro) return res.status(500).json({ erro: 'Erro ao cadastrar notícia' });
+    res.status(201).json({ mensagem: 'Notícia cadastrada!', id: r.insertId });
   });
 });
 
