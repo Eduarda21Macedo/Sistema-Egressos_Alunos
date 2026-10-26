@@ -1,5 +1,4 @@
 const express = require('express');
-const app = express();
 const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
 const upload = require('../middlewares/upload');
@@ -11,10 +10,10 @@ console.log('limiteEnvio:', typeof limiteEnvio);
 console.log('auth:', typeof auth);
 console.log('upload:', typeof upload);
 
-app.use(express.json());
+route.use(express.json());
 
 
-app.get('/alunos', auth, (req, res) => {
+route.get('/alunos', auth, (req, res) => {
   db.query('SELECT * FROM alunos', (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar alunos' });
@@ -26,7 +25,7 @@ app.get('/alunos', auth, (req, res) => {
 });
 
 
-app.post('/alunos', limiteEnvio, (req, res) => {
+route.post('/alunos', limiteEnvio, (req, res) => {
   const { nome, matricula, status, dataIngresso, dataConclusao ,periodo_ingresso} = req.body;
   const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
   console.log('Rota /alunos foi chamada!');
@@ -48,7 +47,7 @@ app.post('/alunos', limiteEnvio, (req, res) => {
 
 
 
-app.get('/situacaodiscente', (req, res) => {
+route.get('/situacaodiscente', (req, res) => {
   db.query('SELECT * FROM situacaodiscente', (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar situação discente' });

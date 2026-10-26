@@ -1,11 +1,12 @@
 const express = require('express');
-const app = express();
 const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
 const upload = require('../middlewares/upload');
 const xlsx = require('xlsx');
+const route = express.Router();
 
-app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
+
+route.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
     const matricula_discente= workbook.SheetNames[0];
@@ -46,7 +47,7 @@ app.post('/dadosinstitucional', upload.single('arquivo'), (req, res) => {
   }
 });
 
-app.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
+route.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
     const situacaodiscente= workbook.SheetNames[0];
@@ -90,7 +91,7 @@ app.post('/situacaodiscente', upload.single('arquivo'), (req, res) => {
 }
 )
 
-app.post('/discente', upload.single('arquivo'), (req, res) => {
+route.post('/discente', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
     const discente= workbook.SheetNames[0];
@@ -132,7 +133,7 @@ app.post('/discente', upload.single('arquivo'), (req, res) => {
 }
 )
 
-app.post('/discente-sexo', upload.single('arquivo'), (req, res) => {
+route.post('/discente-sexo', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
     const planilha = workbook.Sheets[workbook.SheetNames[0]];
@@ -163,3 +164,6 @@ app.post('/discente-sexo', upload.single('arquivo'), (req, res) => {
     res.status(500).json({ erro: 'Erro ao processar o arquivo enviado.' });
   }
 });
+
+
+module.exports = route;

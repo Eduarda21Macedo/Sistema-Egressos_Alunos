@@ -1,7 +1,9 @@
 const express = require('express');
-app.use(verificarToken);
+const route = express.Router();
+const verificarToken = require('../middlewares/auth');
+route.use(verificarToken);
 
-app.get('/coordenador', verificarToken, (req, res) => {
+route.get('/coordenador', verificarToken, (req, res) => {
   db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
@@ -11,7 +13,7 @@ app.get('/coordenador', verificarToken, (req, res) => {
   });
 });
 
-app.post('/coordenador/cadastro', async (req, res) => {
+route.post('/coordenador/cadastro', async (req, res) => {
   const { nome, email, senha } = req.body;
 
   try {
@@ -38,7 +40,7 @@ app.post('/coordenador/cadastro', async (req, res) => {
   }
 });
 
-app.post('/coordenador/login', (req, res) => {
+route.post('/coordenador/login', (req, res) => {
   const { email, senha } = req.body;
 
   db.query('SELECT * FROM coordenador WHERE email = ?', [email], async (erro, resultados) => {
@@ -67,3 +69,5 @@ app.post('/coordenador/login', (req, res) => {
     res.status(200).json({ mensagem: 'Login realizado com sucesso!', token, nome: coordenador.nome });
   });
 });
+
+module.exports = route;

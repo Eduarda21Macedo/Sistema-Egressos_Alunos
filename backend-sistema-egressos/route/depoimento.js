@@ -1,15 +1,20 @@
-app.use(express.json());
+const express = require('express');
+const router = express.Router();
+const db = require('../db');
+const limiteEnvio = require('../middlewares/limiteEnvio');
+
+router.use(express.json());
 
 // pendentes e validação (mesmas rotas para alunos, egresso e depoimentos)
 ['alunos', 'egresso', 'depoimentos'].forEach((tabela) => {
-  app.get(`/${tabela}/pendentes`, (req, res) => {
+  router.get(`/${tabela}/pendentes`, (req, res) => {
     db.query(`SELECT * FROM ${tabela} WHERE validacao = 'pendente'`, (erro, resultado) => {
       if (erro) return res.status(500).json({ erro: 'Erro ao buscar pendentes' });
       res.status(200).json(resultado);
     });
   });
 
-  app.patch(`/${tabela}/:id/validacao`, (req, res) => {
+  router.patch(`/${tabela}/:id/validacao`, (req, res) => {
     const { validacao } = req.body;
     if (!['aprovado', 'rejeitado'].includes(validacao)) {
       return res.status(400).json({ erro: 'Use "aprovado" ou "rejeitado".' });
@@ -24,7 +29,7 @@ app.use(express.json());
 
 
 
-app.post('/depoimentos', limiteEnvio, (req, res) => {
+router.post('/depoimento', limiteEnvio, (req, res) => {
   const { tipo, texto } = req.body;
 
   const tipoNormalizado = (tipo || '').toString().trim().toLowerCase();
@@ -48,7 +53,7 @@ app.post('/depoimentos', limiteEnvio, (req, res) => {
   );
 });
 
-app.get('/depoimentos', (req, res) => {
+router.get('/depoimentos', (req, res) => {
   db.query(
     "SELECT id, tipo, texto FROM depoimentos WHERE validacao = 'aprovado' ORDER BY id DESC",
     (erro, resultado) => {
@@ -57,3 +62,6 @@ app.get('/depoimentos', (req, res) => {
     }
   );
 });
+
+
+module.exports = router;

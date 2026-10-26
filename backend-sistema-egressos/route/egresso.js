@@ -1,5 +1,4 @@
 const express = require('express');
-const app = express();
 const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
 const upload = require('../middlewares/upload');
@@ -7,10 +6,9 @@ const xlsx = require('xlsx');
 const route = express.Router();
 
 
-console.log(typeof require('./route/egresso'));
+route.use(express.json());
 
-app.use(express.json());
-app.post('/egresso', limiteEnvio, (req, res) => {
+route.post('/egresso', limiteEnvio, (req, res) => {
   const {
     nome,
     matricula,
@@ -44,7 +42,7 @@ app.post('/egresso', limiteEnvio, (req, res) => {
   );
 });
 
-app.get('/egresso', (req, res) => {
+route.get('/egresso', (req, res) => {
   db.query('SELECT * FROM egresso', (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar egresso' });
@@ -60,7 +58,7 @@ app.get('/egresso', (req, res) => {
 
 
 
-app.post('/egressoconcluido', upload.single('arquivo'), (req, res) => {
+route.post('/egressoconcluido', upload.single('arquivo'), (req, res) => {
   try {
     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
     const egressoconcluido= workbook.SheetNames[0];
@@ -107,7 +105,7 @@ app.post('/egressoconcluido', upload.single('arquivo'), (req, res) => {
 const norm = (s) =>
   (s ?? '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
 
-app.post('/egresso-institucional', upload.single('arquivo'), (req, res) => {
+route.post('/egresso-institucional', upload.single('arquivo'), (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ erro: 'Arquivo não recebido. O campo deve se chamar "arquivo".' });
@@ -189,7 +187,7 @@ app.post('/egresso-institucional', upload.single('arquivo'), (req, res) => {
 });
 
 // concluídos por ano, com divisão por sexo
-app.get('/egresso-institucional/por-ano', (req, res) => {
+route.get('/egresso-institucional/por-ano', (req, res) => {
   const sql = `
     SELECT
       ano_conclusao AS ano,

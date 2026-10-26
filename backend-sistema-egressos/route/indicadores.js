@@ -1,8 +1,10 @@
-
+const express = require('express');
+const db = require('../db');
+const route = express.Router();
 
 
 // alunos: ingresso + status
-app.get('/api/discente', (req, res) => {
+route.get('/api/discente', (req, res) => {
   
      db.query(
       `SELECT id_discente_mascarado, ano_ingresso, periodo_ingresso, status_atual
@@ -17,7 +19,7 @@ app.get('/api/discente', (req, res) => {
 });
 
 // matrículas: uma linha por disciplina/período
-app.get('/api/matriculas', (req, res) => {
+route.get('/api/matriculas', (req, res) => {
   db.query(
     `SELECT DISTINCT id_discente_mascarado, ano_matricula, periodo_matricula
      FROM dadosinstitucional`            // troque pelo nome real da tabela
@@ -31,7 +33,7 @@ app.get('/api/matriculas', (req, res) => {
   });
 });
  
-app.get('/alunos/alem-do-prazo', (req, res) => {
+route.get('/alunos/alem-do-prazo', (req, res) => {
   const anos = Number(req.query.anos) || 4;
   const ano = Number(req.query.ano) || new Date().getFullYear();
 
@@ -65,7 +67,7 @@ app.get('/alunos/alem-do-prazo', (req, res) => {
 });
 
 
-app.get('/api/ativos-por-ano', (req, res) => {
+route.get('/api/ativos-por-ano', (req, res) => {
   const ano = Number(req.query.ano);
 
   const sql = `
@@ -103,7 +105,7 @@ app.get('/api/ativos-por-ano', (req, res) => {
 
 
 // atualizar cadastro de aluno
-app.put('/alunos/:id', (req, res) => {
+route.put('/alunos/:id', (req, res) => {
   const { nome, matricula, status, dataIngresso, dataConclusao, periodo_ingresso } = req.body;
   const dataConclusaoFinal = dataConclusao === '' ? null : dataConclusao;
 
@@ -117,3 +119,5 @@ app.put('/alunos/:id', (req, res) => {
     }
   );
 });
+
+module.exports = route;

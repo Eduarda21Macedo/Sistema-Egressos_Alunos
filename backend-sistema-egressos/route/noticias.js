@@ -1,5 +1,10 @@
+const express = require('express');
+const db = require('../db');
+const route = express.Router();
 
-app.get('/noticias', (req, res) => {
+
+
+route.get('/noticias', (req, res) => {
   db.query('SELECT * FROM noticias ORDER BY criado_em DESC', (erro, resultado) => {
     if (erro) return res.status(500).json({ erro: 'Erro ao buscar notícias' });
     res.status(200).json(resultado);
@@ -7,7 +12,7 @@ app.get('/noticias', (req, res) => {
 });
 
 // cadastrar notícia
-app.post('/noticias', (req, res) => {
+route.post('/noticias', (req, res) => {
   const { titulo, texto } = req.body;
   if (!titulo?.trim() || !texto?.trim()) {
     return res.status(400).json({ erro: 'Título e texto são obrigatórios.' });
@@ -17,3 +22,5 @@ app.post('/noticias', (req, res) => {
     res.status(201).json({ mensagem: 'Notícia cadastrada!', id: r.insertId });
   });
 });
+
+module.exports = route;
