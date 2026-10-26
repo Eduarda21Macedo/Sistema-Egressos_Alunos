@@ -1,7 +1,11 @@
 const express = require('express');
 const route = express.Router();
+const db = require('../db');
+const jwt = require('jsonwebtoken');
 const verificarToken = require('../middlewares/auth');
-route.use(verificarToken);
+const { SEGREDO_JWT } = verificarToken;
+let bcrypt;
+try { bcrypt = require('bcrypt'); } catch (e) { bcrypt = require('bcryptjs'); }
 
 route.get('/coordenador', verificarToken, (req, res) => {
   db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {

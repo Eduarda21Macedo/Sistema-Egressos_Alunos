@@ -43,7 +43,7 @@ route.post('/egresso', limiteEnvio, (req, res) => {
 });
 
 route.get('/egresso', (req, res) => {
-  db.query('SELECT * FROM egresso', (erro, resultado) => {
+  db.query("SELECT * FROM egresso WHERE validacao = 'aprovado'", (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar egresso' });
     } else {

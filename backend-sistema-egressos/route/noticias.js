@@ -1,5 +1,6 @@
 const express = require('express');
 const db = require('../db');
+const auth = require('../middlewares/auth');
 const route = express.Router();
 
 
@@ -12,7 +13,7 @@ route.get('/noticias', (req, res) => {
 });
 
 // cadastrar notícia
-route.post('/noticias', (req, res) => {
+route.post('/noticias', auth, (req, res) => {
   const { titulo, texto } = req.body;
   if (!titulo?.trim() || !texto?.trim()) {
     return res.status(400).json({ erro: 'Título e texto são obrigatórios.' });

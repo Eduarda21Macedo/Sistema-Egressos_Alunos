@@ -2,19 +2,19 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
+const auth = require('../middlewares/auth');
 
 router.use(express.json());
 
-// pendentes e validação (mesmas rotas para alunos, egresso e depoimentos)
 ['alunos', 'egresso', 'depoimentos'].forEach((tabela) => {
-  router.get(`/${tabela}/pendentes`, (req, res) => {
+  router.get(`/${tabela}/pendentes`, auth, (req, res) => {
     db.query(`SELECT * FROM ${tabela} WHERE validacao = 'pendente'`, (erro, resultado) => {
       if (erro) return res.status(500).json({ erro: 'Erro ao buscar pendentes' });
       res.status(200).json(resultado);
     });
   });
 
-  router.patch(`/${tabela}/:id/validacao`, (req, res) => {
+  router.patch(`/${tabela}/:id/validacao`, auth, (req, res) => {
     const { validacao } = req.body;
     if (!['aprovado', 'rejeitado'].includes(validacao)) {
       return res.status(400).json({ erro: 'Use "aprovado" ou "rejeitado".' });

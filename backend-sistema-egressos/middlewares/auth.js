@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-const SEGREDO_JWT = 'Picanha-saladinha-48589'; // o MESMO valor usado no login
+const SEGREDO_JWT = process.env.JWT_SECRET || 'Picanha-saladinha-48589';
 
 function verificarToken(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -21,3 +21,5 @@ function verificarToken(req, res, next) {
 }
 
 module.exports = verificarToken;
+
+module.exports.SEGREDO_JWT = SEGREDO_JWT;

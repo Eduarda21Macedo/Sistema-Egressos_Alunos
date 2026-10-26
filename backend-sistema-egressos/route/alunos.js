@@ -13,8 +13,8 @@ console.log('upload:', typeof upload);
 route.use(express.json());
 
 
-route.get('/alunos', auth, (req, res) => {
-  db.query('SELECT * FROM alunos', (erro, resultado) => {
+route.get('/alunos', (req, res) => {
+  db.query("SELECT * FROM alunos WHERE validacao = 'aprovado'", (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar alunos' });
     } else {

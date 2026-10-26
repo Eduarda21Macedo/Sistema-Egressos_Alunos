@@ -4,7 +4,7 @@ const db = mysql.createConnection({
   host: 'localhost',
   port: '3306',
   user: 'root',
-  password: '123456',
+  password: 'minhasenha',
   database: 'sistema_egresso_aluno',
 });
 
@@ -16,3 +16,5 @@ db.connect((erro) => {
     console.log('Conectado ao DB!');
   }
 });
+
+module.exports = db;
