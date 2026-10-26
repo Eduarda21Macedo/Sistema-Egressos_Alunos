@@ -6,6 +6,7 @@ import FormularioEgresso from './componentes/formularioEgresso';
 import LoginCoordenador from './componentes/login';
 import ImportarDados from './componentes/importdados';
 import Depoimentos from './componentes/depoimentos';
+import Validar from './componentes/validar';
 
 
 
@@ -16,27 +17,23 @@ export default function App() {
   const [egresso,setEgresso] = useState([]);
   const [depoimentos, setDepoimentos] = useState([]);
 
-//acha os alunos
-  useEffect( () => {
-    async function fetchData() {
+  const carregarAlunos = async () => {
     const resposta = await fetch('http://localhost:3001/alunos');
     const listadeAlunos = await resposta.json();
-    setAlunos(listadeAlunos);
-  }
-    fetchData();
+    setAlunos(Array.isArray(listadeAlunos) ? listadeAlunos : []);
+  };
+  useEffect(() => {
+    carregarAlunos();
   }, []);
 
 //acha os egresso 
-
-
-
+const carregarEgresso = async () => {
+  const resposta = await fetch('http://localhost:3001/egresso');
+  const lista = await resposta.json();
+  setEgresso(Array.isArray(lista) ? lista : []);
+};
 useEffect(() => {
-  async function fetchegresso() {
-    const resposta = await fetch('http://localhost:3001/egresso');
-    const lista = await resposta.json();
-    setEgresso(lista);
-  }
-  fetchegresso();
+  carregarEgresso();
 }, []);
 
 //busca de historico para jogar a rota no dashboard
@@ -45,7 +42,7 @@ useEffect(() => {
       const resposta = await fetch('http://localhost:3001/historico');
       const listadeHistorico = await resposta.json();
       console.log(listadeHistorico);
-      setHistorico(listadeHistorico);
+      setHistorico(Array.isArray(listadeHistorico) ? listadeHistorico : []);
     }
     fetchHistorico();
   }, []);
@@ -57,7 +54,7 @@ useEffect(() => {
   async function fetchDadosInstitucionais() {
     const resposta = await fetch('http://localhost:3001/dadosinstitucional');
     const lista = await resposta.json();
-    setDadosInstitucionais(lista);
+    setDadosInstitucionais(Array.isArray(lista) ? lista : []);
   }
   fetchDadosInstitucionais();
 }, []);
@@ -118,7 +115,7 @@ const aoLogar = (token, nome) => {
 };
 
 const cadastroDepoimento = async (novoDepoimento) => {
-  const resposta = await fetch('http://localhost:3001/depoimentos', {
+  const resposta = await fetch('http://localhost:3001/depoimento', {
     method: 'POST', 
     headers: {
       'Content-Type': 'application/json'
@@ -136,21 +133,28 @@ const [situacaoDiscente, setSituacaoDiscente] = useState([]);
     async function fetchSituacaoDiscente() {
       const resposta = await fetch('http://localhost:3001/situacaodiscente');
       const lista = await resposta.json();
-      setSituacaoDiscente(lista);
+      setSituacaoDiscente(Array.isArray(lista) ? lista : []);
     }
     fetchSituacaoDiscente();
   }, []);
 
 
 
-  useEffect(() => {
-  async function fetchDepoimentos() {
-    const resposta = await fetch('http://localhost:3001/depoimentos');
-    const lista = await resposta.json();
-    setDepoimentos(lista);
-  }
-  fetchDepoimentos();
+const carregarDepoimentos = async () => {
+  const resposta = await fetch('http://localhost:3001/depoimentos');
+  const lista = await resposta.json();
+  setDepoimentos(Array.isArray(lista) ? lista : []);
+};
+useEffect(() => {
+  carregarDepoimentos();
 }, []);
+
+// recarrega a lista pública depois que o coordenador valida algo
+const aoValidar = (tabela) => {
+  if (tabela === 'alunos') carregarAlunos();
+  if (tabela === 'egresso') carregarEgresso();
+  if (tabela === 'depoimentos') carregarDepoimentos();
+};
 
 
 
@@ -174,6 +178,7 @@ return (
       {paginaAtual === 'cadastroegresso' && <FormularioEgresso aoCadastrarEgresso={aoCadastrarEgresso} />}
       {paginaAtual === 'login' && <LoginCoordenador aoLogar={aoLogar} />}
       {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
+      {paginaAtual === 'validar' && tokenCoordenador && <Validar token={tokenCoordenador} aoAtualizar={aoValidar} />}
       {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} />}
     </div>
   </div>

@@ -29,9 +29,14 @@ function Menu({ mudarPagina,paginaAtual,coordenadorLogado,cadastroDepoimento }) 
           </button>
 
           {coordenadorLogado ? (
+          <>
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'validar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('validar')}>
+          Validar Cadastros
+          </button>
           <button className={`br-button btn-custom-cor ${paginaAtual === 'importar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('importar')}>
           Importar Dados
           </button>
+          </>
 
            ) : (
           <button className={`br-button btn-custom-cor ${paginaAtual === 'login' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('login')}>
