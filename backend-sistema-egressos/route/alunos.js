@@ -3,11 +3,18 @@ const app = express();
 const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
 const upload = require('../middlewares/upload');
+const auth = require('../middlewares/auth');
+const route = express.Router();
+
+
+console.log('limiteEnvio:', typeof limiteEnvio);
+console.log('auth:', typeof auth);
+console.log('upload:', typeof upload);
 
 app.use(express.json());
 
 
-app.get('/alunos', (req, res) => {
+app.get('/alunos', auth, (req, res) => {
   db.query('SELECT * FROM alunos', (erro, resultado) => {
     if (erro) {
       res.status(500).json({ erro: 'Erro ao buscar alunos' });
@@ -50,3 +57,6 @@ app.get('/situacaodiscente', (req, res) => {
     }
   });
 });
+
+
+module.exports = route;

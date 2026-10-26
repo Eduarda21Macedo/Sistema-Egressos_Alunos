@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const SEGREDO_JWT = 'Picanha-saladinha-48589';
+
+const SEGREDO_JWT = 'Picanha-saladinha-48589'; // o MESMO valor usado no login
 
 function verificarToken(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -8,7 +9,7 @@ function verificarToken(req, res, next) {
     return res.status(401).json({ erro: 'Token não fornecido.' });
   }
 
-  const token = authHeader.split(' ')[1]; 
+  const token = authHeader.split(' ')[1];
 
   jwt.verify(token, SEGREDO_JWT, (erro, dadosDecodificados) => {
     if (erro) {
@@ -19,3 +20,4 @@ function verificarToken(req, res, next) {
   });
 }
 
+module.exports = verificarToken;

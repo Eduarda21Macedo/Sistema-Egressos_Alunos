@@ -4,6 +4,10 @@ const db = require('../db');
 const limiteEnvio = require('../middlewares/limiteEnvio');
 const upload = require('../middlewares/upload');
 const xlsx = require('xlsx');
+const route = express.Router();
+
+
+console.log(typeof require('./route/egresso'));
 
 app.use(express.json());
 app.post('/egresso', limiteEnvio, (req, res) => {
@@ -208,3 +212,5 @@ app.get('/egresso-institucional/por-ano', (req, res) => {
     res.status(200).json(resultado);
   });
 });
+
+module.exports = route;

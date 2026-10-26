@@ -1,9 +1,10 @@
 
 const express = require('express');
+const route = express.Router();
 const db = require('../db');
 
 
-app.get('/dadosinstitucional', (req, res) => {
+route.get('/dadosinstitucional', (req, res) => {
   db.query('SELECT * FROM dadosinstitucional', (erro, resultado) => {
     console.log('Rota /dados foi chamada!',req.body);
     if (erro) {
@@ -15,7 +16,7 @@ app.get('/dadosinstitucional', (req, res) => {
 });
 
 
-app.get('/historico', (req, res) => {
+route.get('/historico', (req, res) => {
   db.query('SELECT * FROM historico_academico', (erro, resultado) => {
     console.log('Rota /historico foi chamada!',req.body);
     if (erro) {
@@ -26,7 +27,7 @@ app.get('/historico', (req, res) => {
   });
 });
 
-app.post('/historico', (req, res) => {
+route.post('/historico', (req, res) => {
   const { aluno_id, periodo, trancou, disciplinas_reprovadas } = req.body;
 
   db.query(
@@ -47,3 +48,5 @@ app.post('/historico', (req, res) => {
     }
   );
 });
+
+module.exports = route;
