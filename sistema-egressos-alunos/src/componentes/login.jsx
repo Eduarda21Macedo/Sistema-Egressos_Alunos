@@ -64,6 +64,7 @@ function LoginCoordenador({ aoLogar }) {
           <h2 className="text-weight-bold text-up-01 m-0">
             {modoCadastro ? 'Cadastro de Coordenador' : 'Login do Coordenador'}
           </h2>
+          
         </div>
 
         <form onSubmit={modoCadastro ? handleCadastro : handleLogin} className="formulario-form">
@@ -106,7 +107,7 @@ function LoginCoordenador({ aoLogar }) {
           {erro && <p style={{ color: erro.includes('sucesso') || erro.includes('realizado') ? 'green' : 'red' }}>{erro}</p>}
 
           <button type="submit" className="br-button btn-custom-cor">
-            {modoCadastro ? 'Cadastrar' : 'Entrar'}
+            {modoCadastro ? 'Solicitar Cadastro' : 'Entrar'}
           </button>
         </form>
 
@@ -117,7 +118,7 @@ function LoginCoordenador({ aoLogar }) {
             className="br-button btn-custom-cor"
             onClick={() => { setModoCadastro(!modoCadastro); setErro(''); }}
           >
-            {modoCadastro ? 'Fazer login' : 'Criar conta'}
+            {modoCadastro ? 'Fazer login' : 'Solicitar Cadastro'}
           </button>
         </p>
 

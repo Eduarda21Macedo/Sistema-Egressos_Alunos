@@ -57,5 +57,32 @@ route.get('/situacaodiscente', (req, res) => {
   });
 });
 
+route.post('/cadastroaluno'  ,async ( req , res ) => {
+  const { nome, email, senha } = req.body;
+
+  try {
+    const senhaHash = await bcrypt.hash(senha, 10);
+
+    db.query(
+      'INSERT INTO  cadastroaluno  (nome, email, senha) VALUES (?, ?, ?)',
+      [nome, email, senhaHash],
+      (erro, resultado) => {
+        if (erro) {
+          console.log('ERRO:', erro);
+          if (erro.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ erro: 'Esse email já está cadastrado.' });
+          }
+          return res.status(500).json({ erro: 'Erro ao cadastrar usuario' });
+        }
+        console.log('SUCESSO:', resultado);
+        res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: resultado.insertId });
+      }
+    );
+  } catch (erro) {
+    console.log('ERRO ao gerar hash:', erro);
+    res.status(500).json({ erro: 'Erro ao processar senha.' });
+  }
+});
+
 
 module.exports = route;

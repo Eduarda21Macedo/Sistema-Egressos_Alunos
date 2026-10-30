@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import FormularioAluno from './componentes/formularioAluno';
-import Menu from './componentes/menu';
+import Menu from './componentes/menuVisitante';
 import Dashboard from './componentes/dashboard';
 import FormularioEgresso from './componentes/formularioEgresso';
 import LoginCoordenador from './componentes/login';
 import ImportarDados from './componentes/importdados';
 import Depoimentos from './componentes/depoimentos';
 import Validar from './componentes/validar';
+import CadastroUsuario from './componentes/loginUsuario';
 
 
 
@@ -180,6 +181,7 @@ return (
       {paginaAtual === 'importar' && <ImportarDados token={tokenCoordenador} />}
       {paginaAtual === 'validar' && tokenCoordenador && <Validar token={tokenCoordenador} aoAtualizar={aoValidar} />}
       {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} />}
+      {paginaAtual === 'loginUsuario' &&<CadastroUsuario />}
     </div>
   </div>
 );
