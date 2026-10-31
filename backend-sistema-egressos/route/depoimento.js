@@ -1,67 +1,51 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../db');
-const limiteEnvio = require('../middlewares/limiteEnvio');
 const auth = require('../middlewares/auth');
+const { alunoValidado } = require('../middlewares/permissao');
 
 router.use(express.json());
 
-['alunos', 'egresso', 'depoimentos'].forEach((tabela) => {
-  router.get(`/${tabela}/pendentes`, auth, (req, res) => {
-    db.query(`SELECT * FROM ${tabela} WHERE validacao = 'pendente'`, (erro, resultado) => {
-      if (erro) return res.status(500).json({ erro: 'Erro ao buscar pendentes' });
-      res.status(200).json(resultado);
-    });
-  });
+const TAMANHO_MAXIMO = 1000;
 
-  router.patch(`/${tabela}/:id/validacao`, auth, (req, res) => {
-    const { validacao } = req.body;
-    if (!['aprovado', 'rejeitado'].includes(validacao)) {
-      return res.status(400).json({ erro: 'Use "aprovado" ou "rejeitado".' });
-    }
-    db.query(`UPDATE ${tabela} SET validacao = ? WHERE id = ?`, [validacao, req.params.id], (erro, r) => {
-      if (erro) return res.status(500).json({ erro: 'Erro ao validar' });
-      if (r.affectedRows === 0) return res.status(404).json({ erro: 'Registro não encontrado' });
-      res.status(200).json({ mensagem: `Registro ${validacao}.` });
-    });
-  });
-});
+// Enviar depoimento: precisa estar logado e já validado pela coordenação.
+// O aluno_id vem do token (via banco) e o tipo é deduzido: egresso ou aluno.
+// Publica direto, sem aprovação por depoimento.
+router.post('/depoimento', auth.usuario, alunoValidado, async (req, res) => {
+  const { texto } = req.body;
 
-
-
-router.post('/depoimento', limiteEnvio, (req, res) => {
-  const { tipo, texto } = req.body;
-
-  const tipoNormalizado = (tipo || '').toString().trim().toLowerCase();
-  if (!['egresso', 'aluno'].includes(tipoNormalizado)) {
-    return res.status(400).json({ erro: 'Tipo deve ser "egresso" ou "aluno".' });
-  }
-  if (!texto || !texto.trim()) {
+  if (typeof texto !== 'string' || !texto.trim()) {
     return res.status(400).json({ erro: 'O depoimento não pode estar vazio.' });
   }
+  if (texto.trim().length > TAMANHO_MAXIMO) {
+    return res.status(400).json({ erro: `O depoimento pode ter no máximo ${TAMANHO_MAXIMO} caracteres.` });
+  }
 
-  db.query(
-    'INSERT INTO depoimentos (tipo, texto) VALUES (?, ?)',
-    [tipoNormalizado, texto.trim().slice(0, 1000)],
-    (erro, resultado) => {
-      if (erro) {
-        console.log('ERRO:', erro);
-        return res.status(500).json({ erro: 'Erro ao cadastrar depoimento', detalhe: erro.sqlMessage });
-      }
-      res.status(201).json({ mensagem: 'Depoimento cadastrado!', id: resultado.insertId });
-    }
-  );
+  const tipo = req.perfil.ehEgresso ? 'egresso' : 'aluno';
+
+  try {
+    const [resultado] = await db.promise().execute(
+      'INSERT INTO depoimento (aluno_id, texto, tipo) VALUES (?, ?, ?)',
+      [req.perfil.alunoId, texto.trim(), tipo]
+    );
+    res.status(201).json({ mensagem: 'Depoimento publicado!', id: resultado.insertId, tipo });
+  } catch (erro) {
+    console.error('Erro ao cadastrar depoimento:', erro);
+    res.status(500).json({ erro: 'Erro ao cadastrar depoimento.' });
+  }
 });
 
-router.get('/depoimentos', (req, res) => {
-  db.query(
-    "SELECT id, tipo, texto FROM depoimentos WHERE validacao = 'aprovado' ORDER BY id DESC",
-    (erro, resultado) => {
-      if (erro) return res.status(500).json({ erro: 'Erro ao buscar depoimentos' });
-      res.status(200).json(resultado);
-    }
-  );
+// Mural público (não expõe o autor).
+router.get('/depoimentos', async (req, res) => {
+  try {
+    const [linhas] = await db.promise().query(
+      'SELECT id, tipo, texto, criado_em FROM depoimento ORDER BY id DESC'
+    );
+    res.status(200).json(linhas);
+  } catch (erro) {
+    console.error('Erro ao buscar depoimentos:', erro);
+    res.status(500).json({ erro: 'Erro ao buscar depoimentos' });
+  }
 });
-
 
 module.exports = router;

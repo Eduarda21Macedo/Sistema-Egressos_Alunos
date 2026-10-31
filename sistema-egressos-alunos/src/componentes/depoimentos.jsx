@@ -1,70 +1,78 @@
 import React, { useState } from 'react';
+import './formulario.css';
 
-function Depoimentos({ cadastroDepoimento }) {
-  const [depoimento, setDepoimento] = useState({
-   tipo : 'aluno',
-   texto : '',
+const LIMITE = 1000;
 
-  });
+function Depoimentos({ cadastroDepoimento, logado, irParaLogin }) {
+  const [texto, setTexto] = useState('');
+  const [mensagem, setMensagem] = useState('');
+  const [sucesso, setSucesso] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMensagem('');
+    setSucesso(false);
 
-    const handleSubmit = (e) => {
-      e.preventDefault();
-      if (!depoimento.tipo || !depoimento.texto){
-        alert('Existe campos vazios!');
-        return;
-      }
-  
-      cadastroDepoimento(depoimento);
-      setDepoimento({ tipo: 'aluno', texto: '' });
-    };
-  
+    if (!texto.trim()) {
+      setMensagem('Escreva o seu depoimento.');
+      return;
+    }
 
+    setEnviando(true);
+    try {
+      const resultado = await cadastroDepoimento(texto.trim());
+      setSucesso(true);
+      setMensagem(resultado.mensagem || 'Depoimento publicado!');
+      setTexto('');
+    } catch (erro) {
+      setMensagem(erro.message || 'Não foi possível enviar o depoimento.');
+    } finally {
+      setEnviando(false);
+    }
+  };
 
-return(
- <div className="formulario-container">      {/* ← Div 1, a nova, envolvendo tudo */}
-  <div className="br-card formulario-card">  {/* card do design system */}
-    <div className="card-header">
-      <h2 className="text-weight-bold text-up-01 m-0">Depoimentos</h2>
+  return (
+    <div className="formulario-container">
+      <div className="br-card formulario-card">
+        <div className="card-header">
+          <h2 className="text-weight-bold text-up-01 m-0">Depoimentos</h2>
+        </div>
+
+        {!logado ? (
+          <div className="formulario-form">
+            <p style={{ margin: 0 }}>Faça login para enviar um depoimento.</p>
+            <button type="button" className="br-button btn-custom-cor" onClick={irParaLogin}>
+              Fazer login
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="formulario-form">
+            <div>
+              <label>Depoimento:</label>
+              <textarea
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                maxLength={LIMITE}
+                rows={6}
+                required
+                className="meu-input-customizado"
+              />
+              <small style={{ color: '#666' }}>{texto.length}/{LIMITE}</small>
+            </div>
+
+            {mensagem && (
+              <p style={{ margin: 0, color: sucesso ? 'green' : 'red' }}>{mensagem}</p>
+            )}
+
+            <button className="br-button btn-custom-cor" type="submit" disabled={enviando}>
+              {enviando ? 'Enviando...' : 'Publicar depoimento'}
+            </button>
+          </form>
+        )}
+      </div>
     </div>
-
-
-
-<form onSubmit={handleSubmit} className="formulario-form">
-  <div>
-    <label>Tipo:</label>
-
-    <select
-      value={depoimento.tipo}
-      onChange={(e) => setDepoimento({ ...depoimento, tipo: e.target.value })}
-      className = "meu-input-customizado"
-    >
-      <option value="aluno">Aluno</option>
-      <option value="egresso">Egresso</option>
-    </select>
-  </div>
-  <div>
-
-
-
-  </div>
-  <div>
-    <label>Texto:</label>
-    <textarea 
-      value={depoimento.texto}
-      onChange={(e) => setDepoimento({ ...depoimento, texto: e.target.value })}
-      className = "meu-input-customizado"
-    />
-  </div>
-  <button className={`br-button btn-custom-cor`} type="submit">
-    Cadastrar
-  </button>
-</form>
-</div>
-</div>
-)
+  );
 }
-
-
 
 export default Depoimentos;

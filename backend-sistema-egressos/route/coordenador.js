@@ -8,46 +8,73 @@ let bcrypt;
 try { bcrypt = require('bcrypt'); } catch (e) { bcrypt = require('bcryptjs'); }
 
 route.get('/coordenador', verificarToken, (req, res) => {
-  db.query('SELECT id, nome, email FROM coordenador', (erro, resultado) => {
-    if (erro) {
-      res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
-    } else {
-      res.status(200).json(resultado);
+  db.query(
+    `SELECT c.id, u.nome, u.email
+       FROM coordenador c
+       JOIN usuario u ON u.id = c.usuario_id`,
+    (erro, resultado) => {
+      if (erro) {
+        res.status(500).json({ erro: 'Erro ao buscar coordenadores.' });
+      } else {
+        res.status(200).json(resultado);
+      }
     }
-  });
+  );
 });
 
-route.post('/coordenador/cadastro', async (req, res) => {
-  const { nome, email, senha } = req.body;
+// Só um coordenador já logado cria outro (o primeiro: scripts/criarCoordenador.js).
+// Coordenador = usuario + linha em coordenador (que guarda o cpf).
+route.post('/coordenador/cadastro', verificarToken, async (req, res) => {
+  const { nome, email, senha, matricula, cpf } = req.body;
 
+  if (
+    [nome, email, senha, matricula, cpf].some((v) => typeof v !== 'string' || !v.trim())
+  ) {
+    return res.status(400).json({ erro: 'Nome, email, senha, matrícula e CPF são obrigatórios.' });
+  }
+  if (matricula.trim().length > 10) {
+    return res.status(400).json({ erro: 'A matrícula deve ter no máximo 10 caracteres.' });
+  }
+
+  const conexao = await db.promise().getConnection();
   try {
+    await conexao.beginTransaction();
     const senhaHash = await bcrypt.hash(senha, 10);
 
-    db.query(
-      'INSERT INTO coordenador (nome, email, senha) VALUES (?, ?, ?)',
-      [nome, email, senhaHash],
-      (erro, resultado) => {
-        if (erro) {
-          console.log('ERRO:', erro);
-          if (erro.code === 'ER_DUP_ENTRY') {
-            return res.status(400).json({ erro: 'Esse email já está cadastrado.' });
-          }
-          return res.status(500).json({ erro: 'Erro ao cadastrar coordenador.' });
-        }
-        console.log('SUCESSO:', resultado);
-        res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: resultado.insertId });
-      }
+    const [usuario] = await conexao.execute(
+      'INSERT INTO usuario (nome, email, senha, matricula) VALUES (?, ?, ?, ?)',
+      [nome.trim(), email.trim(), senhaHash, matricula.trim()]
     );
+    const [coordenador] = await conexao.execute(
+      'INSERT INTO coordenador (usuario_id, cpf) VALUES (?, ?)',
+      [usuario.insertId, cpf.trim()]
+    );
+
+    await conexao.commit();
+    res.status(201).json({ mensagem: 'Coordenador cadastrado com sucesso!', id: coordenador.insertId });
   } catch (erro) {
-    console.log('ERRO ao gerar hash:', erro);
-    res.status(500).json({ erro: 'Erro ao processar senha.' });
+    await conexao.rollback();
+    if (erro.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ erro: 'Email, matrícula ou CPF já cadastrado.' });
+    }
+    console.error('Erro ao cadastrar coordenador:', erro);
+    res.status(500).json({ erro: 'Erro ao cadastrar coordenador.' });
+  } finally {
+    conexao.release();
   }
 });
 
 route.post('/coordenador/login', (req, res) => {
   const { email, senha } = req.body;
 
-  db.query('SELECT * FROM coordenador WHERE email = ?', [email], async (erro, resultados) => {
+  // coordenador agora é um usuario com linha na tabela coordenador
+  const sql = `
+    SELECT u.id, u.nome, u.email, u.senha
+      FROM usuario u
+      JOIN coordenador c ON c.usuario_id = u.id
+     WHERE u.email = ?`;
+
+  db.query(sql, [email], async (erro, resultados) => {
     if (erro) {
       console.log('ERRO:', erro);
       return res.status(500).json({ erro: 'Erro ao buscar coordenador.' });
@@ -65,7 +92,7 @@ route.post('/coordenador/login', (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: coordenador.id, email: coordenador.email },
+      { id: coordenador.id, email: coordenador.email, papel: 'coordenador' },
       SEGREDO_JWT,
       { expiresIn: '8h' }
     );

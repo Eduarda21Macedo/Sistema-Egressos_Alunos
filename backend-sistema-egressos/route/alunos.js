@@ -57,7 +57,7 @@ route.get('/situacaodiscente', (req, res) => {
   });
 });
 
-route.post('/cadastroaluno'  ,async ( req , res ) => {
+route.post('/cadastro'  ,async ( req , res ) => {
   const { nome, email, senha } = req.body;
 
   try {
@@ -83,6 +83,7 @@ route.post('/cadastroaluno'  ,async ( req , res ) => {
     res.status(500).json({ erro: 'Erro ao processar senha.' });
   }
 });
+
 
 
 module.exports = route;

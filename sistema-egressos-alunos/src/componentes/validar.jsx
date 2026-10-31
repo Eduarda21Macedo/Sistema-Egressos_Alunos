@@ -36,14 +36,7 @@ const ABAS = {
       { titulo: 'Localização', valor: (r) => r.localizacao || '—' },
     ],
   },
-  depoimentos: {
-    rotulo: 'Depoimentos',
-    vazio: 'Nenhum depoimento aguardando validação.',
-    colunas: [
-      { titulo: 'Tipo', valor: (r) => r.tipo },
-      { titulo: 'Depoimento', valor: (r) => r.texto, largo: true },
-    ],
-  },
+
 };
 
 function ListaPendentes({ tabela, token, aoAtualizar }) {

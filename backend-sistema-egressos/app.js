@@ -13,5 +13,8 @@ app.use(require('./route/historico'));
 app.use(require('./route/importacoes'));
 app.use(require('./route/indicadores'));
 app.use(require('./route/noticias'));
+app.use(require('./route/cadastros'));
+app.use(require('./route/login'));
+app.use(require('./route/validacao'));
 
 module.exports = app;

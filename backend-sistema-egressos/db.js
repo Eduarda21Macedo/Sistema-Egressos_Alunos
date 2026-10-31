@@ -1,20 +1,25 @@
 const mysql = require('mysql2');
 
-const db = mysql.createConnection({
+const db = mysql.createPool({
   host: 'localhost',
-  port: '3306',
+  port: 3306,
   user: 'root',
   password: '123456',
-  database: 'sistema_egresso_aluno',
+  database: 'sistema_egresso',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
 });
 
-
-db.connect((erro) => {
+db.getConnection((erro, conexao) => {
   if (erro) {
-    console.log('Erro ao conectar:', erro);
-  } else {
-    console.log('Conectado ao DB!');
+    console.error('Erro ao conectar ao banco:', erro);
+    return;
   }
+
+  console.log('Conectado ao DB!');
+
+  conexao.release();
 });
 
 module.exports = db;
