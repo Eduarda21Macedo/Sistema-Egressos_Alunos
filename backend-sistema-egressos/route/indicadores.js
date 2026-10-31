@@ -3,36 +3,104 @@ const db = require('../db');
 const route = express.Router();
 
 
+// Filtro que mantém os indicadores idênticos aos de antes da nova modelagem:
+// o import antigo só guardava matrículas com status exatamente APROVADO ou REPROVADO.
+// (Para incluir as reprovações por falta, acrescente 'REP. FALTA' e 'REPROVADO POR MÉDIA E POR FALTAS' na lista.)
+const FILTRO_MATRICULA = "status_matricula IN ('APROVADO', 'REPROVADO')";
+
 // alunos: ingresso + status
 route.get('/api/discente', (req, res) => {
-  
-     db.query(
-      `SELECT id_discente_mascarado, ano_ingresso, periodo_ingresso, status_atual
-       FROM discente`  ,(erro,resultado) => { // troque pelo nome real da tabela
-    if(erro){
-    console.error(erro);
-    res.status(500).json({ erro: 'Falha ao buscar discentes' });
-  }else{
-    res.status(200).json(resultado);
-  }
-});
+  db.query(
+    `SELECT id_discente_mascarado, ano_ingresso, periodo_ingresso, status_atual
+       FROM inst_discente`,
+    (erro, resultado) => {
+      if (erro) {
+        console.error(erro);
+        return res.status(500).json({ erro: 'Falha ao buscar discentes' });
+      }
+      res.status(200).json(resultado);
+    }
+  );
 });
 
-// matrículas: uma linha por disciplina/período
+// matrículas: uma linha por discente/período
 route.get('/api/matriculas', (req, res) => {
   db.query(
     `SELECT DISTINCT id_discente_mascarado, ano_matricula, periodo_matricula
-     FROM dadosinstitucional`            // troque pelo nome real da tabela
-  , (erro, resultado) => {
-    if(erro){
-      console.error(erro);
-      res.status(500).json({ erro: 'Falha ao buscar matrículas' });
-    }else{
+       FROM inst_matricula_componente
+      WHERE ${FILTRO_MATRICULA}`,
+    (erro, resultado) => {
+      if (erro) {
+        console.error(erro);
+        return res.status(500).json({ erro: 'Falha ao buscar matrículas' });
+      }
       res.status(200).json(resultado);
     }
+  );
+});
+
+// Mesmo formato que o dashboard já consome (antes vinha de historico.js)
+route.get('/dadosinstitucional', (req, res) => {
+  db.query(
+    `SELECT id_discente_mascarado, codigo_componente, nome_componente,
+            ano_matricula, periodo_matricula, status_matricula
+       FROM inst_matricula_componente
+      WHERE ${FILTRO_MATRICULA}`,
+    (erro, resultado) => {
+      if (erro) {
+        console.error(erro);
+        return res.status(500).json({ erro: 'Erro ao buscar dados institucional' });
+      }
+      res.status(200).json(resultado);
+    }
+  );
+});
+
+// Mesmo formato que o dashboard já consome (antes vinha de alunos.js).
+// O import antigo só guardava TRANCADO/DESTRANCADO.
+route.get('/situacaodiscente', (req, res) => {
+  db.query(
+    `SELECT ano, periodo, id_discente_mascarado, vinculo, status
+       FROM inst_situacao_periodo
+      WHERE status IN ('TRANCADO', 'DESTRANCADO')`,
+    (erro, resultado) => {
+      if (erro) {
+        console.error(erro);
+        return res.status(500).json({ erro: 'Erro ao buscar situação discente' });
+      }
+      res.status(200).json(resultado);
+    }
+  );
+});
+
+// concluídos por ano (ano de conclusão = último ano com matrícula), com divisão por sexo
+route.get('/egresso-institucional/por-ano', (req, res) => {
+  const sql = `
+    SELECT
+      m.ano AS ano,
+      COUNT(*) AS quantidade,
+      SUM(d.sexo = 'F') AS feminino,
+      SUM(d.sexo = 'M') AS masculino
+    FROM inst_discente d
+    JOIN (
+      SELECT id_discente_mascarado, MAX(ano_matricula) AS ano
+        FROM inst_matricula_componente
+       WHERE ${FILTRO_MATRICULA}
+       GROUP BY id_discente_mascarado
+    ) m ON m.id_discente_mascarado = d.id_discente_mascarado
+    WHERE d.status_atual LIKE 'CONCLU%'
+    GROUP BY m.ano
+    ORDER BY m.ano
+  `;
+  db.query(sql, (erro, resultado) => {
+    if (erro) {
+      console.error(erro);
+      return res.status(500).json({ erro: 'Erro ao buscar egressos por ano', detalhe: erro.sqlMessage });
+    }
+    res.status(200).json(resultado);
   });
 });
- 
+
 route.get('/alunos/alem-do-prazo', (req, res) => {
   const anos = Number(req.query.anos) || 4;
   const ano = Number(req.query.ano) || new Date().getFullYear();
@@ -71,12 +139,13 @@ route.get('/api/ativos-por-ano', (req, res) => {
   const ano = Number(req.query.ano);
 
   const sql = `
-    SELECT s.sexo, COUNT(DISTINCT m.id_discente_mascarado) AS quantidade
-    FROM dadosinstitucional AS m
-    LEFT JOIN discente_sexo AS s
-      ON s.id_discente_mascarado = m.id_discente_mascarado
+    SELECT d.sexo, COUNT(DISTINCT m.id_discente_mascarado) AS quantidade
+    FROM inst_matricula_componente AS m
+    JOIN inst_discente AS d
+      ON d.id_discente_mascarado = m.id_discente_mascarado
     WHERE m.ano_matricula = ?
-    GROUP BY s.sexo
+      AND m.${FILTRO_MATRICULA}
+    GROUP BY d.sexo
   `;
 
   db.query(sql, [ano], (erro, resultado) => {

@@ -4,18 +4,6 @@ const route = express.Router();
 const db = require('../db');
 
 
-route.get('/dadosinstitucional', (req, res) => {
-  db.query('SELECT * FROM dadosinstitucional', (erro, resultado) => {
-    console.log('Rota /dados foi chamada!',req.body);
-    if (erro) {
-      res.status(500).json({ erro: 'Erro ao buscar dados institucional' });
-    } else {
-      res.status(200).json(resultado);
-    }
-  });
-});
-
-
 route.get('/historico', (req, res) => {
   db.query('SELECT * FROM historico_academico', (erro, resultado) => {
     console.log('Rota /historico foi chamada!',req.body);

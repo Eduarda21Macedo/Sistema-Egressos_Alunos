@@ -1,49 +1,86 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './formulario.css';
 
+const API = 'http://localhost:3001/importacoes/institucional';
+
+const NOME_TIPO = {
+  discente: 'Discentes',
+  situacao: 'Situação por período',
+  matricula: 'Matrículas em componentes',
+};
+
 function ImportarDados({ token }) {
-  const [arquivo, setArquivo] = useState(null);
-  const [mensagem, setMensagem] = useState('');
+  const [arquivos, setArquivos] = useState([]);
+  const [substituir, setSubstituir] = useState(false);
+  const [erro, setErro] = useState('');
+  const [relatorio, setRelatorio] = useState([]);
+  const [historico, setHistorico] = useState([]);
   const [carregando, setCarregando] = useState(false);
 
-  const handleArquivoSelecionado = (e) => {
-    setArquivo(e.target.files[0]);
-    setMensagem('');
+  const carregarHistorico = async () => {
+    try {
+      const resposta = await fetch(API, { headers: { Authorization: `Bearer ${token}` } });
+      if (resposta.ok) setHistorico(await resposta.json());
+    } catch (e) {
+      /* o histórico é opcional */
+    }
+  };
+
+  useEffect(() => {
+    carregarHistorico();
+  }, []);
+
+  const handleArquivosSelecionados = (e) => {
+    setArquivos(Array.from(e.target.files));
+    setErro('');
+    setRelatorio([]);
   };
 
   const handleEnviar = async (e) => {
     e.preventDefault();
 
-    if (!arquivo) {
-      setMensagem('Selecione um arquivo antes de enviar.');
+    if (arquivos.length === 0) {
+      setErro('Selecione pelo menos um arquivo CSV.');
+      return;
+    }
+    if (arquivos.length > 3) {
+      setErro('Envie no máximo 3 arquivos (discente, situação e matrículas).');
+      return;
+    }
+
+    if (
+      substituir &&
+      !window.confirm('Isso apaga as situações/matrículas já importadas antes de gravar os novos arquivos. Continuar?')
+    ) {
       return;
     }
 
     setCarregando(true);
-    setMensagem('');
+    setErro('');
+    setRelatorio([]);
 
     const formData = new FormData();
-    formData.append('arquivo', arquivo);
+    arquivos.forEach((a) => formData.append('arquivos', a));
+    formData.append('substituir', substituir ? 'true' : 'false');
 
     try {
-      const resposta = await fetch('http://localhost:3001/dadosinstitucional', {
+      const resposta = await fetch(API, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`
-        },
-        body: formData
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
       });
-
       const resultado = await resposta.json();
 
       if (!resposta.ok) {
-        setMensagem(resultado.erro || 'Erro ao importar arquivo.');
+        setErro([resultado.erro, resultado.detalhe].filter(Boolean).join(' — ') || 'Erro ao importar arquivos.');
       } else {
-        setMensagem(resultado.mensagem);
-        setArquivo(null);
+        setRelatorio(resultado.arquivos || []);
+        setArquivos([]);
+        e.target.reset();
+        carregarHistorico();
       }
-    } catch (erro) {
-      setMensagem('Erro de conexão com o servidor.');
+    } catch (err) {
+      setErro('Erro de conexão com o servidor.');
     } finally {
       setCarregando(false);
     }
@@ -58,20 +95,70 @@ function ImportarDados({ token }) {
 
         <form onSubmit={handleEnviar} className="formulario-form">
           <div>
-            <label>Selecione a planilha (Excel ou CSV): </label>
-            <input type="file" accept=".csv,.xlsx,.xls" onChange={handleArquivoSelecionado} />
+            <label>Selecione os CSVs (discente, situação por período e matrículas — pode enviar juntos, em qualquer ordem): </label>
+            <input type="file" accept=".csv" multiple onChange={handleArquivosSelecionados} />
           </div>
 
-          {mensagem && (
-            <p style={{ color: mensagem.includes('concluída') ? 'green' : 'red' }}>
-              {mensagem}
-            </p>
+          {arquivos.length > 0 && (
+            <ul>
+              {arquivos.map((a) => (
+                <li key={a.name}>{a.name} ({(a.size / 1024 / 1024).toFixed(1)} MB)</li>
+              ))}
+            </ul>
+          )}
+
+          <label>
+            <input type="checkbox" checked={substituir} onChange={(e) => setSubstituir(e.target.checked)} />{' '}
+            Substituir dados anteriores de situação/matrículas (use quando o arquivo for a exportação completa)
+          </label>
+
+          {erro && <p style={{ color: 'red' }}>{erro}</p>}
+
+          {relatorio.length > 0 && (
+            <div style={{ color: 'green' }}>
+              <strong>Importação concluída.</strong>
+              <ul>
+                {relatorio.map((r) => (
+                  <li key={r.arquivo}>
+                    {NOME_TIPO[r.tipo] || r.tipo} ({r.arquivo}): {r.linhas_gravadas} gravadas de {r.linhas_lidas} lidas
+                    {r.linhas_ignoradas > 0 && `, ${r.linhas_ignoradas} ignoradas`}
+                    {r.avisos.map((av) => (
+                      <div key={av} style={{ color: '#a60' }}>⚠ {av}</div>
+                    ))}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           <button type="submit" className="br-button btn-custom-cor" disabled={carregando}>
-            {carregando ? 'Enviando...' : 'Importar'}
+            {carregando ? 'Importando (pode levar alguns segundos)...' : 'Importar'}
           </button>
         </form>
+
+        {historico.length > 0 && (
+          <div style={{ marginTop: 24 }}>
+            <h3 className="text-weight-bold">Últimas importações</h3>
+            <table style={{ width: '100%', fontSize: 14 }}>
+              <thead>
+                <tr><th align="left">Data</th><th align="left">Arquivo</th><th align="left">Tipo</th><th>Lidas</th><th>Gravadas</th><th>Ignoradas</th><th align="left">Por</th></tr>
+              </thead>
+              <tbody>
+                {historico.map((h) => (
+                  <tr key={h.id}>
+                    <td>{new Date(h.criado_em).toLocaleString('pt-BR')}</td>
+                    <td>{h.arquivo}</td>
+                    <td>{NOME_TIPO[h.tipo] || h.tipo}</td>
+                    <td align="center">{h.linhas_lidas}</td>
+                    <td align="center">{h.linhas_inseridas}</td>
+                    <td align="center">{h.linhas_ignoradas}</td>
+                    <td>{h.criado_por || '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

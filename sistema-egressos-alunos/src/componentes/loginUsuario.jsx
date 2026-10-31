@@ -4,7 +4,7 @@ import './formulario.css';
 const API = 'http://localhost:3001';
 
 // Login de aluno, egresso ou coordenador (mesma tela, o servidor descobre o papel).
-function LoginUsuario({ aoLogarUsuario }) {
+function LoginUsuario({ mudarPagina, aoLogarUsuario }) {
   const [dados, setDados] = useState({ email: '', senha: '' });
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -74,6 +74,13 @@ function LoginUsuario({ aoLogarUsuario }) {
 
           <button type="submit" className="br-button btn-custom-cor" disabled={enviando}>
             {enviando ? 'Entrando...' : 'Entrar'}
+          </button>
+          <button
+            className={`br-button btn-custom-cor `}
+            type="button"
+            onClick={() => mudarPagina('cadastro')}
+          >
+          Cadastro Aluno Egresso
           </button>
         </form>
       </div>

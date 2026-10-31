@@ -26,7 +26,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     const conclusao = new Date(aluno.dataConclusao);
     const diferencaEmMs = conclusao - ingresso;
     const diferencaEmDiasCalculado = diferencaEmMs / (1000 * 60 * 60 * 24);
-    const diferencaEmDias = Math.max(diferencaEmDiasCalculado, diasMinimos);
+   // const diferencaEmDias = Math.max(diferencaEmDiasCalculado, diasMinimos);
     const mes = ingresso.getMonth() + 1;
     const semestre = mes <= 6 ? '1' : '2';
     const periodoIngresso = anoIngresso + '.' + semestre;

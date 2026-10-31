@@ -47,16 +47,6 @@ route.post('/alunos', limiteEnvio, (req, res) => {
 
 
 
-route.get('/situacaodiscente', (req, res) => {
-  db.query('SELECT * FROM situacaodiscente', (erro, resultado) => {
-    if (erro) {
-      res.status(500).json({ erro: 'Erro ao buscar situação discente' });
-    } else {
-      res.status(200).json(resultado);
-    }
-  });
-});
-
 route.post('/cadastro'  ,async ( req , res ) => {
   const { nome, email, senha } = req.body;
 

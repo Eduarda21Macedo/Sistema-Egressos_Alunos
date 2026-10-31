@@ -10,24 +10,31 @@ function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nome
           >
           Dashboard
           </button>
-          {!usuarioLogado && (
+
+          { /* usuariologado */}
+
+          {usuarioLogado ? (
+          <>  
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'depoimentos' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
+           type="button" onClick={() => mudarPagina('depoimentos')}>
+          Depoimentos
+          </button>
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'noticias' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('noticias')}>
+          Notícias
+          </button>
+          </>
+          ) : ( 
           <button
             className={`br-button btn-custom-cor   ${paginaAtual === 'loginUsuario' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
             type="button"
             onClick={() => mudarPagina('loginUsuario')}
           >
           Login Usuário
-          </button>
-          )}
+          </button> )
+          }
 
-          <button
-            className={`br-button btn-custom-cor   ${paginaAtual === 'dashboard' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
-            type="button"
-            onClick={() => mudarPagina('cadastro')}
-          >
-            Cadastro Aluno Egresso
-          </button>
-
+          {coordenadorLogado ? (
+          <>
           {/* aluno/egresso envia depoimento; todo mundo lê as notícias */}
           <button className={`br-button btn-custom-cor ${paginaAtual === 'depoimentos' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('depoimentos')}>
           Depoimentos
@@ -35,9 +42,6 @@ function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nome
           <button className={`br-button btn-custom-cor ${paginaAtual === 'noticias' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('noticias')}>
           Notícias
           </button>
-
-          {coordenadorLogado ? (
-          <>
           <button className={`br-button btn-custom-cor ${paginaAtual === 'validar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('validar')}>
           Validar Cadastros
           </button>
@@ -46,10 +50,7 @@ function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nome
           </button>
           </>
 
-           ) : (
-          <button className={`br-button btn-custom-cor ${paginaAtual === 'login' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('login')}>
-          Login
-          </button>
+           ) : (""
            )}
 
           {usuarioLogado && (
