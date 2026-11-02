@@ -15,8 +15,8 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   const diasPorSemestre = 365.25 / 2;
   const diasMinimos = semestresMinimos * diasPorSemestre;
 
-
-
+  // anus cards pequenos
+  const [anoSelecionadoCardPequeno, setAnoSelecionadoCardPequeno] = useState(new Date().getFullYear());
 
   const alunosFormados = alunosDash.filter((aluno) => aluno.status === 'formado');
 
@@ -26,7 +26,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     const conclusao = new Date(aluno.dataConclusao);
     const diferencaEmMs = conclusao - ingresso;
     const diferencaEmDiasCalculado = diferencaEmMs / (1000 * 60 * 60 * 24);
-   // const diferencaEmDias = Math.max(diferencaEmDiasCalculado, diasMinimos);
+    // const diferencaEmDias = Math.max(diferencaEmDiasCalculado, diasMinimos);
     const mes = ingresso.getMonth() + 1;
     const semestre = mes <= 6 ? '1' : '2';
     const periodoIngresso = anoIngresso + '.' + semestre;
@@ -231,6 +231,10 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
 
   const anoAtual = new Date().getFullYear();
 
+  const anosInstitucionalUnicos = [
+  ...new Set(dadosInstitucionaisDash.map((item) => item.ano_matricula))
+].sort((a, b) => a - b);
+
   const anosIngresso = alunosDash
     .map((a) => new Date(a.dataIngresso).getFullYear())
     .filter((a) => !isNaN(a) && a <= anoAtual);
@@ -238,23 +242,36 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   const anosPrazo = [];
   for (let a = anoAtual; a >= anoMinimo; a--) anosPrazo.push(a);
 
-  const [anoPrazo, setAnoPrazo] = useState(anoAtual);
-  const [alemPrazo, setAlemPrazo] = useState({ total: 0, quantidade: 0, percentual: 0 });
+  const [alemPrazo, setAlemPrazo] = useState({
+    total: 0,
+    quantidade: 0,
+    percentual: 0
+  });
 
   useEffect(() => {
-    async function fetchAlemPrazo() {
+    if (!anosInstitucionalUnicos.includes(anoSelecionadoCardPequeno)) {
+      return;
+    }
+
+    async function buscarAlemPrazo() {
       try {
         const resposta = await fetch(
-          `http://localhost:3001/alunos/alem-do-prazo?ano=${anoPrazo}&anos=4`
+          `http://localhost:3001/alunos/alem-do-prazo?ano=${anoSelecionadoCardPequeno}&anos=4`
         );
-        if (!resposta.ok) throw new Error('Rota indisponível');
-        setAlemPrazo(await resposta.json());
+
+        if (!resposta.ok) {
+          throw new Error('Rota indisponível');
+        }
+
+        const dados = await resposta.json();
+        setAlemPrazo(dados);
       } catch (err) {
         console.error('Erro ao buscar além do prazo:', err);
       }
     }
-    fetchAlemPrazo();
-  }, [anoPrazo]);
+
+    buscarAlemPrazo();
+  }, [anoSelecionadoCardPequeno, anosInstitucionalUnicos.join(',')]);
   //Taxa de retenção por disciplina
 
   const reprovacoesInstitucional = dadosInstitucionaisDash.filter(
@@ -272,8 +289,20 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
 
   const listaContagem = Object.values(contagemPorAnoDisciplina);
   const anosUnicos = [...new Set(listaContagem.map((item) => item.ano))].sort((a, b) => a - b);
-  const anosInstitucionalUnicos = [...new Set(dadosInstitucionaisDash.map((item) => item.ano_matricula))].sort((a, b) => a - b);
 
+  useEffect(() => {
+    if (anosInstitucionalUnicos.length === 0) return;
+
+    setAnoSelecionadoCardPequeno((anoAtual) => {
+      if (anosInstitucionalUnicos.includes(anoAtual)) {
+        return anoAtual;
+      }
+
+      return anosInstitucionalUnicos[
+        anosInstitucionalUnicos.length - 1
+      ];
+    });
+  }, [anosInstitucionalUnicos.join(',')]);
 
   const topDisciplinasPorAno = anosUnicos.map((ano) => {
     const doAno = listaContagem.filter((item) => item.ano === ano);
@@ -285,13 +314,17 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
 
 
   const [anoSelecionado, setAnoSelecionado] = useState(anosUnicos[0] || null);
-  const [anoCriticoSelecionado, setAnoCriticoSelecionado] = useState(anosInstitucionalUnicos[0] || null);
+  // const [anoCriticoSelecionado, setAnoCriticoSelecionado] = useState(anosInstitucionalUnicos[0] || null);
 
   const disciplinasDoAnoSelecionado = topDisciplinasPorAno.find(
     (item) => item.ano === anoSelecionado
   )?.disciplinas || [];
 
-  const dadosDoAnoCritico = dadosInstitucionaisDash.filter((item) => item.ano_matricula === anoCriticoSelecionado);
+  const dadosDoAnoCritico = dadosInstitucionaisDash.filter(
+    (item) =>
+      Number(item.ano_matricula) ===
+      Number(anoSelecionadoCardPequeno)
+  );
 
   const criticosInstitucionalPorAno = new Set();
 
@@ -397,21 +430,37 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     ? (egressosAlinhados.length / egressosEmpregados.length) * 100
     : 0;
 
-
-
-  const [anoAtivos, setAnoAtivos] = useState(anosInstitucionalUnicos[0] || null);
-  const [ativosAno, setAtivosAno] = useState({ total: 0, masculino: 0, feminino: 0, naoInformado: 0 });
+  const [ativosAno, setAtivosAno] = useState({
+    total: 0,
+    masculino: 0,
+    feminino: 0,
+    naoInformado: 0
+  });
 
   useEffect(() => {
-    if (!anoAtivos) return;
-    fetch(`http://localhost:3001/api/ativos-por-ano?ano=${anoAtivos}`)
-      .then((r) => {
-        if (!r.ok) throw new Error('Erro ' + r.status);
-        return r.json();
-      })
-      .then(setAtivosAno)
-      .catch((err) => console.error('Ativos por ano:', err));
-  }, [anoAtivos]);
+    if (!anosInstitucionalUnicos.includes(anoSelecionadoCardPequeno)) {
+      return;
+    }
+
+    async function buscarAtivos() {
+      try {
+        const resposta = await fetch(
+          `http://localhost:3001/api/ativos-por-ano?ano=${anoSelecionadoCardPequeno}`
+        );
+
+        if (!resposta.ok) {
+          throw new Error(`Erro ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+        setAtivosAno(dados);
+      } catch (err) {
+        console.error('Ativos por ano:', err);
+      }
+    }
+
+    buscarAtivos();
+  }, [anoSelecionadoCardPequeno, anosInstitucionalUnicos.join(',')]);
 
   const [anoEgressoSel, setAnoEgressoSel] = useState('todos');
   const anosEgresso = [...new Set(
@@ -425,8 +474,8 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   useEffect(() => {
     if (anosInstitucionalUnicos.length === 0) return;
     const maisRecente = anosInstitucionalUnicos[anosInstitucionalUnicos.length - 1];
-    setAnoAtivos((atual) => atual ?? maisRecente);
-    setAnoCriticoSelecionado((atual) => atual ?? maisRecente);
+    // setAnoAtivos((atual) => atual ?? maisRecente);
+    // setAnoCriticoSelecionado((atual) => atual ?? maisRecente);
   }, [anosInstitucionalUnicos.length]);
 
   useEffect(() => {
@@ -439,7 +488,6 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
 
 
   const [egressosPorAno, setEgressosPorAno] = useState([]);
-  const [anoEgressoInst, setAnoEgressoInst] = useState(null);
 
   useEffect(() => {
     fetch('http://localhost:3001/egresso-institucional/por-ano')
@@ -456,16 +504,101 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
           masculino: Number(i.masculino),
         }));
         setEgressosPorAno(dados);
-        if (dados.length) setAnoEgressoInst(dados[dados.length - 1].ano); // ano mais recente
+        // if (dados.length) setAnoEgressoInst(dados[dados.length - 1].ano); // ano mais recente
       })
       .catch((err) => console.error('Egressos por ano:', err));
   }, []);
 
-  const egressoDoAno = egressosPorAno.find((e) => e.ano === anoEgressoInst)
-    || { quantidade: 0, feminino: 0, masculino: 0 };
-  const egressoSemSexo = egressoDoAno.quantidade - egressoDoAno.feminino - egressoDoAno.masculino;
+  const egressoDoAno = egressosPorAno.find(
+    (e) => e.ano === anoSelecionadoCardPequeno
+  ) || {
+    quantidade: 0,
+    feminino: 0,
+    masculino: 0
+  };
+
+  const egressoSemSexo =
+    egressoDoAno.quantidade -
+    egressoDoAno.feminino -
+    egressoDoAno.masculino;
+
+  // TSG - Taxa de Sucesso na Graduação, por coorte de ingresso
+  const [tsgAgrupar, setTsgAgrupar] = useState('ano');
+  const [tsgPrazo, setTsgPrazo] = useState(10);
+  const [tsgCoortes, setTsgCoortes] = useState([]);
+  const [tsgCoorteSel, setTsgCoorteSel] = useState('');
+  const [tsgMostrarIncompletas, setTsgMostrarIncompletas] = useState(false);
+
+  useEffect(() => {
+    fetch(`http://localhost:3001/api/tsg?agrupar=${tsgAgrupar}&prazo=${tsgPrazo}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('Erro ' + r.status);
+        return r.json();
+      })
+      .then((dados) => {
+        const lista = Array.isArray(dados.coortes) ? dados.coortes : [];
+        setTsgCoortes(lista);
+        // mantém a coorte escolhida; se não existir mais (troca de ano/semestre), usa a última coorte completa
+        setTsgCoorteSel((atual) => {
+          if (lista.some((c) => c.rotulo === atual)) return atual;
+          const ultimaCompleta = [...lista].reverse().find((c) => c.prazoCompleto);
+          const escolhida = ultimaCompleta || lista[lista.length - 1];
+          return escolhida ? escolhida.rotulo : '';
+        });
+      })
+      .catch((err) => console.error('TSG:', err));
+  }, [tsgAgrupar, tsgPrazo]);
+
+  const tsgDadosGrafico = tsgMostrarIncompletas
+    ? tsgCoortes
+    : tsgCoortes.filter((c) => c.prazoCompleto);
+  const tsgCoorte = tsgCoortes.find((c) => c.rotulo === tsgCoorteSel) || null;
 
 
+  // Tempo médio de conclusão, por coorte de ingresso
+  const [tcAgrupar, setTcAgrupar] = useState('ano');
+  const [tcPrazo, setTcPrazo] = useState(12);
+  const [tcCoortes, setTcCoortes] = useState([]);
+  const [tcGeral, setTcGeral] = useState(null);
+  const [tcMostrarIncompletas, setTcMostrarIncompletas] = useState(false);
+
+  useEffect(() => {
+    fetch(`http://localhost:3001/api/tempo-conclusao?agrupar=${tcAgrupar}&prazo=${tcPrazo}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('Erro ' + r.status);
+        return r.json();
+      })
+      .then((dados) => {
+        setTcCoortes(Array.isArray(dados.coortes) ? dados.coortes : []);
+        setTcGeral(dados.geral || null);
+      })
+      .catch((err) => console.error('Tempo de conclusão:', err));
+  }, [tcAgrupar, tcPrazo]);
+
+  // só coortes com ao menos um concluído com data; incompletas ficam ocultas por padrão
+  const tcDadosGrafico = tcCoortes.filter(
+    (c) => c.mediaSemestres !== null && (tcMostrarIncompletas || c.prazoCompleto)
+  );
+
+
+  // Evasão: em que semestre o aluno sai
+  const [evasaoIngresso, setEvasaoIngresso] = useState('todas');
+  const [evasaoVisao, setEvasaoVisao] = useState('curso');
+  const [evasao, setEvasao] = useState(null);
+
+  useEffect(() => {
+    fetch(`http://localhost:3001/api/evasao?ingresso=${evasaoIngresso}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('Erro ' + r.status);
+        return r.json();
+      })
+      .then(setEvasao)
+      .catch((err) => console.error('Evasão:', err));
+  }, [evasaoIngresso]);
+
+  const evasaoDadosGrafico = evasao
+    ? (evasaoVisao === 'curso' ? evasao.distribuicaoCurso : evasao.distribuicaoCalendario)
+    : [];
 
 
 
@@ -481,7 +614,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
       <div className="dashboard-layout">
         <div className="dashboard-main">
 
-          <div className="br-card">
+          {/* <div className="br-card">
             <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Média de Integralização (Comparativo)</h2>
             </div>
@@ -499,11 +632,11 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
                 </ResponsiveContainer>
               </div>
             </div>
-          </div>
+          </div> */}
 
           <div className="br-card">
             <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Taxa de Trancamento Semestral</h2>
+              <h2 className="text-weight-bold text-up-01 m-0">Numero de Trancamentos Semestral</h2>
             </div>
             <div className="card-content">
               <div className="grafico-container">
@@ -551,6 +684,251 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
 
 
           </div>
+          <div className="br-card">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Taxa de Sucesso na Graduação (TSG) por Coorte</h2>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+                <select
+                  className="br-select"
+                  value={tsgAgrupar}
+                  onChange={(e) => setTsgAgrupar(e.target.value)}
+                  style={{ padding: '6px' }}
+                >
+                  <option value="ano">Coorte por ano</option>
+                  <option value="semestre">Coorte por semestre</option>
+                </select>
+                <select
+                  className="br-select"
+                  value={tsgPrazo}
+                  onChange={(e) => setTsgPrazo(Number(e.target.value))}
+                  style={{ padding: '6px' }}
+                >
+                  {[8, 10, 12, 15].map((n) => (
+                    <option key={n} value={n}>Prazo: {n} semestres</option>
+                  ))}
+                </select>
+                <label style={{ fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={tsgMostrarIncompletas}
+                    onChange={(e) => setTsgMostrarIncompletas(e.target.checked)}
+                  />{' '}
+                  Mostrar coortes incompletas
+                </label>
+              </div>
+            </div>
+            <div className="card-content">
+              <div className="grafico-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={tsgDadosGrafico}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="rotulo" />
+                    <YAxis domain={[0, 100]} unit="%" />
+                    <Tooltip formatter={(valor) => (valor === null || valor === undefined ? '—' : `${valor}%`)} />
+                    <Legend />
+                    <Bar dataKey="tsgFinal" name="Concluíram (qualquer época)" fill="#1a5c4a" />
+                    <Bar dataKey="tsgPrazo" name={`Concluíram em até ${tsgPrazo} semestres`} fill="#1351b4" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <p style={{ fontSize: '12px', marginTop: '6px' }}>
+                Coorte completa = todos os ingressantes já tiveram {tsgPrazo} semestres para concluir.
+                Em coortes incompletas, a TSG no prazo não é calculada e a final tende a subir.
+              </p>
+            </div>
+
+            <div className="card-compacto">
+              <div className="card-header">
+                <h2 className="text-weight-bold text-up-01 m-0">TSG da Coorte</h2>
+              </div>
+              <div className="card-content card-numero">
+                {tsgCoorte ? (
+                  <>
+                    <span className="valor">{tsgCoorte.tsgFinal.toFixed(1)}%</span>
+                    <span className="legenda">
+                      {tsgCoorte.concluidos} de {tsgCoorte.ingressantes} ingressantes de {tsgCoorte.rotulo} concluíram
+                    </span>
+                    <span className="legenda">
+                      {tsgCoorte.prazoCompleto
+                        ? `Em até ${tsgPrazo} semestres: ${tsgCoorte.tsgPrazo.toFixed(1)}% (${tsgCoorte.concluidosNoPrazo})`
+                        : `Coorte ainda não completou ${tsgPrazo} semestres: taxa em andamento`}
+                    </span>
+                    <span className="legenda">
+                      Ativos: {tsgCoorte.ativos} · Trancados: {tsgCoorte.trancados} · Evadidos: {tsgCoorte.evadidos}
+                      {tsgCoorte.desconhecidos > 0 && ` · Desconhecidos: ${tsgCoorte.desconhecidos}`}
+                    </span>
+                    {tsgCoorte.concluidosSemData > 0 && (
+                      <span className="legenda">
+                        {tsgCoorte.concluidosSemData} concluído(s) sem data de conclusão na situação por período (ficam fora do cálculo no prazo)
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="legenda">Sem dados de coorte.</span>
+                )}
+                <select
+                  className="br-select"
+                  value={tsgCoorteSel}
+                  onChange={(e) => setTsgCoorteSel(e.target.value)}
+                  style={{ marginTop: '8px', padding: '4px', width: '100%' }}
+                >
+                  {tsgCoortes.map((c) => (
+                    <option key={c.rotulo} value={c.rotulo}>{c.rotulo}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="br-card">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Tempo de Conclusão por Coorte</h2>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+                <select
+                  className="br-select"
+                  value={tcAgrupar}
+                  onChange={(e) => setTcAgrupar(e.target.value)}
+                  style={{ padding: '6px' }}
+                >
+                  <option value="ano">Coorte por ano</option>
+                  <option value="semestre">Coorte por semestre</option>
+                </select>
+                <select
+                  className="br-select"
+                  value={tcPrazo}
+                  onChange={(e) => setTcPrazo(Number(e.target.value))}
+                  style={{ padding: '6px' }}
+                >
+                  {[10, 12, 14, 16].map((n) => (
+                    <option key={n} value={n}>Coorte completa após {n} semestres</option>
+                  ))}
+                </select>
+                <label style={{ fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={tcMostrarIncompletas}
+                    onChange={(e) => setTcMostrarIncompletas(e.target.checked)}
+                  />{' '}
+                  Mostrar coortes incompletas
+                </label>
+              </div>
+            </div>
+            <div className="card-content">
+              <div className="grafico-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={tcDadosGrafico}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="rotulo" />
+                    <YAxis unit=" sem." />
+                    <Tooltip formatter={(valor) => (valor === null || valor === undefined ? '—' : `${valor} semestres`)} />
+                    <Legend />
+                    <Bar dataKey="mediaSemestres" name="Média" fill="#1351b4" />
+                    <Bar dataKey="medianaSemestres" name="Mediana" fill="#1a5c4a" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <p style={{ fontSize: '12px', marginTop: '6px' }}>
+                Semestres contados a partir do de ingresso (ingresso e conclusão no mesmo semestre = 1), considerando só
+                quem concluiu. Em coortes incompletas, só aparecem os que concluíram mais rápido, então a média fica
+                artificialmente baixa — por isso elas ficam ocultas por padrão.
+              </p>
+            </div>
+
+            <div className="card-compacto">
+              <div className="card-header">
+                <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio de Conclusão</h2>
+              </div>
+              <div className="card-content card-numero">
+                {tcGeral && tcGeral.mediaSemestres !== null ? (
+                  <>
+                    <span className="valor">{tcGeral.mediaSemestres}</span>
+                    <span className="legenda">
+                      semestres (≈ {tcGeral.mediaAnos} anos), média de {tcGeral.concluidosComData} concluintes de coortes completas
+                    </span>
+                    <span className="legenda">Mediana: {tcGeral.medianaSemestres} semestres</span>
+                  </>
+                ) : (
+                  <span className="legenda">Sem coortes completas com data de conclusão.</span>
+                )}
+              </div>
+            </div>
+
+
+          </div>
+
+          <div className="br-card">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Em que Semestre o Aluno Evade</h2>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+                <select
+                  className="br-select"
+                  value={evasaoVisao}
+                  onChange={(e) => setEvasaoVisao(e.target.value)}
+                  style={{ padding: '6px' }}
+                >
+                  <option value="curso">Semestre do curso (1º, 2º, ...)</option>
+                  <option value="calendario">Semestre do calendário (2019.1, ...)</option>
+                </select>
+                <select
+                  className="br-select"
+                  value={evasaoIngresso}
+                  onChange={(e) => setEvasaoIngresso(e.target.value)}
+                  style={{ padding: '6px' }}
+                >
+                  <option value="todas">Todas as coortes</option>
+                  {(evasao?.anosIngresso || []).map((ano) => (
+                    <option key={ano} value={ano}>Ingressantes de {ano}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="card-content">
+              <div className="grafico-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={evasaoDadosGrafico}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="rotulo" />
+                    <YAxis />
+                    <Tooltip
+                      formatter={(valor, nome, item) =>
+                        nome === 'Evadidos' ? [`${valor} (${item.payload.percentual}%)`, nome] : [valor, nome]
+                      }
+                    />
+                    <Bar dataKey="quantidade" name="Evadidos" fill="#b90b0b" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              {evasao && (
+                <p style={{ fontSize: '12px', marginTop: '6px' }}>
+                  {evasao.evadidos} evadidos de {evasao.ingressantes} ingressantes ({evasao.taxaEvasao}%) —
+                  considerando cancelados, desligados e excluídos.
+                  {evasao.aproximados > 0 &&
+                    ` Em ${evasao.aproximados} casos o semestre exato não consta na situação por período; usei o último semestre com registro.`}
+                  {evasao.semData > 0 && ` ${evasao.semData} sem nenhum registro por período (fora do gráfico).`}
+                  {evasao.inconsistentes > 0 && ` ${evasao.inconsistentes} com evasão anterior ao ingresso (fora do gráfico).`}
+                </p>
+              )}
+            </div>
+            <div className="card-compacto">
+              <div className="card-header">
+                <h2 className="text-weight-bold text-up-01 m-0">Semestre Mais Crítico para Evasão</h2>
+              </div>
+              <div className="card-content card-numero">
+                {evasao && evasao.pico ? (
+                  <>
+                    <span className="valor">{evasao.pico.rotulo}</span>
+                    <span className="legenda">
+                      semestre com mais saídas ({evasao.pico.percentual}% dos {evasao.comData} evadidos)
+                    </span>
+                    <span className="legenda">Mediana: {evasao.medianaSemestre}º semestre</span>
+                  </>
+                ) : (
+                  <span className="legenda">Sem dados de evasão.</span>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="br-card" style={{ marginTop: '16px' }}>
             <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Mural de Depoimentos</h2>
@@ -563,8 +941,23 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
         </div>
 
         {/* SIDEBAR: cards numéricos pequenos, empilhados */}
+
         <div className="dashboard-sidebar">
-          <div className="br-card card-compacto">
+          <div className="seletor-ano-global">
+            <label htmlFor="ano-global">Selecionar ano:</label>
+            <select
+              id="ano-global"
+              className="br-select"
+              value={anoSelecionado}
+              onChange={(e) => setAnoSelecionadoCardPequeno(Number(e.target.value))}
+            >
+              {anosInstitucionalUnicos.map((ano) => (
+                <option key={ano} value={ano}>
+                  {ano}
+                </option>
+              ))}
+            </select>
+          </div>  <div className="br-card card-compacto">
 
             <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Discentes Ativos</h2>
@@ -581,19 +974,10 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
                 </div>
               </div>
               <p style={{ fontSize: '12px', marginTop: '6px' }}>
-                Total em {anoAtivos}: {ativosAno.total}
-                {ativosAno.naoInformado > 0 && ` (${ativosAno.naoInformado} sem sexo informado)`}
+                Total em {anoSelecionadoCardPequeno}: {ativosAno.total}
+                {ativosAno.naoInformado > 0 &&
+                  ` (${ativosAno.naoInformado} sem sexo informado)`}
               </p>
-              <select
-                className="br-select"
-                value={anoAtivos || ''}
-                onChange={(e) => setAnoAtivos(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '4px', width: '100%' }}
-              >
-                {anosInstitucionalUnicos.map((ano) => (
-                  <option key={ano} value={ano}>{ano}</option>
-                ))}
-              </select>
             </div>
           </div>
 
@@ -613,19 +997,10 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
                 </div>
               </div>
               <p style={{ fontSize: '12px', marginTop: '6px' }}>
-                Total em {anoEgressoInst || '—'}: {egressoDoAno.quantidade}
-                {egressoSemSexo > 0 && ` (${egressoSemSexo} sem sexo informado)`}
+                Total em {anoSelecionadoCardPequeno}: {egressoDoAno.quantidade}
+                {egressoSemSexo > 0 &&
+                  ` (${egressoSemSexo} sem sexo informado)`}
               </p>
-              <select
-                className="br-select"
-                value={anoEgressoInst || ''}
-                onChange={(e) => setAnoEgressoInst(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '4px', width: '100%' }}
-              >
-                {egressosPorAno.map((e) => (
-                  <option key={e.ano} value={e.ano}>{e.ano}</option>
-                ))}
-              </select>
             </div>
           </div>
 
@@ -642,22 +1017,11 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
                 </div>
                 <div>
                   <span className="valor">{discentesCriticosDoAno}</span>
-                  <span className="legenda">Institucional em {anoCriticoSelecionado} ({percentualCriticosDoAno}%)</span>
+                  <span className="legenda">
+                    Institucional em {anoSelecionadoCardPequeno} ({percentualCriticosDoAno}%)
+                  </span>
                 </div>
               </div>
-
-              <select
-                className="br-select"
-                value={anoCriticoSelecionado || ''}
-                onChange={(e) => setAnoCriticoSelecionado(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '4px', width: '100%' }}
-              >
-                {anosInstitucionalUnicos.map((ano) => (
-                  <option key={ano} value={ano}>
-                    {ano}
-                  </option>
-                ))}
-              </select>
             </div>
           </div>
 
@@ -668,18 +1032,9 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
             <div className="card-content card-numero">
               <span className="valor">{alemPrazo.quantidade}</span>
               <span className="legenda">
-                em {anoPrazo}, com 4+ anos no curso ({Number(alemPrazo.percentual).toFixed(1)}% de {alemPrazo.total})
+                em {anoSelecionadoCardPequeno}, com 4+ anos no curso (
+                {Number(alemPrazo.percentual).toFixed(1)}% de {alemPrazo.total})
               </span>
-              <select
-                className="br-select"
-                value={anoPrazo}
-                onChange={(e) => setAnoPrazo(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '4px', width: '100%' }}
-              >
-                {anosPrazo.map((ano) => (
-                  <option key={ano} value={ano}>{ano}</option>
-                ))}
-              </select>
             </div>
           </div>
 
