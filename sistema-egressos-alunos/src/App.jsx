@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
-import FormularioAluno from './componentes/formularioAluno';
 import Menu from './componentes/menuVisitante';
 import Dashboard from './componentes/dashboard';
-import FormularioEgresso from './componentes/formularioEgresso';
 import LoginCoordenador from './componentes/login';
 import ImportarDados from './componentes/importdados';
 import Depoimentos from './componentes/depoimentos';
@@ -19,6 +17,11 @@ export default function App() {
   const [historico, setHistorico] = useState([]);
   const [egresso, setEgresso] = useState([]);
   const [depoimentos, setDepoimentos] = useState([]);
+  const [carregando, setCarregando] = useState(false);
+  const [noticias, setNoticias] = useState([]);
+
+  // restante do código
+
 
   const carregarAlunos = async () => {
     const resposta = await fetch('http://localhost:3001/alunos');
@@ -61,6 +64,30 @@ export default function App() {
     }
     fetchDadosInstitucionais();
   }, []);
+
+const [disciplinas, setDisciplinas] = useState([]);
+
+useEffect(() => {
+  const buscarDisciplinas = async () => {
+    try {
+      const resposta = await fetch(
+        'http://localhost:3001/api/disciplinas'
+      );
+
+      if (!resposta.ok) {
+        throw new Error('Erro ao buscar disciplinas');
+      }
+
+      const dados = await resposta.json();
+      setDisciplinas(dados);
+
+    } catch (erro) {
+      console.error(erro);
+    }
+  };
+
+  buscarDisciplinas();
+}, []);
 
   //   const aoCadastrar = async (novoAluno) => {
   //     console.log(novoAluno);
@@ -251,6 +278,7 @@ export default function App() {
             egressoDash={egresso}
             situacaoDiscenteDash={situacaoDiscente}
             depoimentosDash={depoimentos}
+            noticiasDash={sessao?.token ? <Noticias token={sessao.token} /> : []}
           />
         )}
         {paginaAtual === 'cadastro' && <FormularioAlunoEgresso aoCadastrar={aoCadastrar} />}

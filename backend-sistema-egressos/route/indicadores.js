@@ -39,6 +39,28 @@ route.get('/api/matriculas', (req, res) => {
   );
 });
 
+
+
+route.get('/api/disciplinas', (req, res) => {
+  db.query(
+    `SELECT DISTINCT nome_componente
+       FROM inst_matricula_componente
+      WHERE nome_componente IS NOT NULL
+        AND TRIM(nome_componente) <> ''
+      ORDER BY nome_componente ASC`,
+    (erro, resultado) => {
+      if (erro) {
+        console.error(erro);
+        return res.status(500).json({
+          erro: 'Falha ao buscar disciplinas'
+        });      }
+
+      res.status(200).json(resultado);
+    }
+  );
+});
+
+
 // Mesmo formato que o dashboard já consome (antes vinha de historico.js)
 route.get('/dadosinstitucional', (req, res) => {
   db.query(

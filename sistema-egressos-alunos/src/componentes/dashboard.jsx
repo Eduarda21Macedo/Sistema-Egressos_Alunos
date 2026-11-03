@@ -5,7 +5,8 @@ import './dashboard.css';
 import MuralDepoimentos from './muraldepoimentos';
 
 function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egressoDash, situacaoDiscenteDash, depoimentosDash = [] }) {
-
+  const [carregando, setCarregando] = useState(false);
+  const [noticias, setNoticias] = useState([]);
   //Para indicadores de Media de Integralização para alunos
 
 
@@ -15,7 +16,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   const diasPorSemestre = 365.25 / 2;
   const diasMinimos = semestresMinimos * diasPorSemestre;
 
-  // anus cards pequenos
+  //  cards pequenos
   const [anoSelecionadoCardPequeno, setAnoSelecionadoCardPequeno] = useState(new Date().getFullYear());
 
   const alunosFormados = alunosDash.filter((aluno) => aluno.status === 'formado');
@@ -30,7 +31,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     const mes = ingresso.getMonth() + 1;
     const semestre = mes <= 6 ? '1' : '2';
     const periodoIngresso = anoIngresso + '.' + semestre;
-    return { ...aluno, diferencaEmDias, anoIngresso, periodoIngresso };
+    return { ...aluno, diferencaEmDias: diferencaEmDiasCalculado, anoIngresso, periodoIngresso };
   });
 
   const gruposFormulario = ParacadaAluno.reduce((acumulador, alunoAtual) => {
@@ -232,8 +233,8 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
   const anoAtual = new Date().getFullYear();
 
   const anosInstitucionalUnicos = [
-  ...new Set(dadosInstitucionaisDash.map((item) => item.ano_matricula))
-].sort((a, b) => a - b);
+    ...new Set(dadosInstitucionaisDash.map((item) => item.ano_matricula))
+  ].sort((a, b) => a - b);
 
   const anosIngresso = alunosDash
     .map((a) => new Date(a.dataIngresso).getFullYear())
@@ -601,6 +602,46 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
     : [];
 
 
+  const ROTULOS = {
+  aviso: 'Aviso',
+  noticia: 'Notícia',
+  evento: 'Evento',
+  oportunidade: 'Oportunidade'
+};
+
+function formatarDataHora(data) {
+  if (!data) return '';
+
+  const dataConvertida = new Date(data);
+
+  if (isNaN(dataConvertida.getTime())) return '';
+
+  return dataConvertida.toLocaleString('pt-BR');
+}
+  useEffect(() => {
+    async function buscarNoticias() {
+      setCarregando(true);
+
+      try {
+        const resposta = await fetch('http://localhost:3001/noticias');
+
+        if (!resposta.ok) {
+          throw new Error(`Erro ao buscar notícias: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        setNoticias(Array.isArray(dados) ? dados : []);
+      } catch (erro) {
+        console.error('Erro ao carregar notícias:', erro);
+        setNoticias([]);
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    buscarNoticias();
+  }, []);
 
 
   return (
@@ -660,7 +701,7 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
                 className="br-select"
                 value={anoSelecionado || ''}
                 onChange={(e) => setAnoSelecionado(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '6px', maxWidth: '150px' }}
+                style={{ marginTop: '8px', padding: '4px', maxWidth: '150px' }}
               >
                 {anosUnicos.map((ano) => (
                   <option key={ano} value={ano}>
@@ -937,6 +978,29 @@ function Dashboard({ alunosDash, historicoDash, dadosInstitucionaisDash, egresso
               <MuralDepoimentos depoimentos={depoimentosDash} />
             </div>
           </div>
+
+          <h2 style={{ marginTop: 0 }}>Notícias</h2>
+
+          {carregando ? (
+            <p>Carregando...</p>
+          ) : noticias.length === 0 ? (
+            <p>Ainda não há notícias.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {noticias.map((n) => (
+                <div key={n.id} className="br-card">
+                  <div className="card-content">
+                    <div style={{ fontSize: 13, color: '#666', marginBottom: 8 }}>
+                      <strong>{ROTULOS[n.tipo] || n.tipo}</strong>
+                      {' · '}{formatarDataHora(n.criado_em)}
+                      {n.autor ? ` · ${n.autor}` : ''}
+                    </div>
+                    <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{n.texto}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
         </div>
 

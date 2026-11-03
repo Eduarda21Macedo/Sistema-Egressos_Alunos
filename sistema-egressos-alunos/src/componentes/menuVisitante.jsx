@@ -36,12 +36,6 @@ function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nome
           {coordenadorLogado ? (
           <>
           {/* aluno/egresso envia depoimento; todo mundo lê as notícias */}
-          <button className={`br-button btn-custom-cor ${paginaAtual === 'depoimentos' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('depoimentos')}>
-          Depoimentos
-          </button>
-          <button className={`br-button btn-custom-cor ${paginaAtual === 'noticias' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('noticias')}>
-          Notícias
-          </button>
           <button className={`br-button btn-custom-cor ${paginaAtual === 'validar' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`} type="button" onClick={() => mudarPagina('validar')}>
           Validar Cadastros
           </button>

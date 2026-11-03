@@ -1,11 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import './formulario.css';
-
-const DISCIPLINAS = [
-  'Cálculo',
-  'Algoritmos',
-  'Estrutura de Dados',
-];
+import Select from 'react-select';
 
 const ALUNO_INICIAL = {
   nome: '',
@@ -100,6 +95,26 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
       ),
     }));
   };
+  const [disciplinas, setDisciplinas] = useState([]);
+
+  useEffect(() => {
+    const buscarDisciplinas = async () => {
+      try {
+        const resposta = await fetch('http://localhost:3001/api/disciplinas');
+
+        if (!resposta.ok) {
+          throw new Error('Erro ao buscar disciplinas');
+        }
+
+        const dados = await resposta.json();
+        setDisciplinas(dados);
+      } catch (erro) {
+        console.error('Erro ao carregar disciplinas:', erro);
+      }
+    };
+
+    buscarDisciplinas();
+  }, []);
 
   const toggleDisciplina = (nome, marcado) => {
     setPeriodoAtual((anterior) => {
@@ -186,26 +201,26 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
       egresso:
         tipoCadastro === 'egresso'
           ? {
-              dataConclusao: egresso.dataConclusao,
-              statusAtual: 'CONCLUÍDO',
-              statusEmpregabilidade: Number(
-                egresso.statusEmpregabilidade
-              ),
-              localizacao: egresso.localizacao,
-              cargoAlinhadoArea: egresso.cargoAlinhadoArea,
-              modalidade:
-                egresso.statusEmpregabilidade === '1'
-                  ? egresso.modalidade
-                  : null,
-              cargoAtual:
-                egresso.statusEmpregabilidade === '1'
-                  ? egresso.cargoAtual.trim()
-                  : null,
-              nivelCargo:
-                egresso.statusEmpregabilidade === '1'
-                  ? egresso.nivelCargo
-                  : 'NAOATUA',
-            }
+            dataConclusao: egresso.dataConclusao,
+            statusAtual: 'CONCLUÍDO',
+            statusEmpregabilidade: Number(
+              egresso.statusEmpregabilidade
+            ),
+            localizacao: egresso.localizacao,
+            cargoAlinhadoArea: egresso.cargoAlinhadoArea,
+            modalidade:
+              egresso.statusEmpregabilidade === '1'
+                ? egresso.modalidade
+                : null,
+            cargoAtual:
+              egresso.statusEmpregabilidade === '1'
+                ? egresso.cargoAtual.trim()
+                : null,
+            nivelCargo:
+              egresso.statusEmpregabilidade === '1'
+                ? egresso.nivelCargo
+                : 'NAOATUA',
+          }
           : null,
     };
 
@@ -510,30 +525,67 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
                 </select>
               </div>
 
+
               <div>
                 <label className="campo-label">
-                  Disciplinas reprovadas:
+                  Disciplinas Reprovadas:
                 </label>
 
-                {DISCIPLINAS.map((nome) => (
-                  <div key={nome}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={periodoAtual.disciplinasReprovadas.includes(
-                          nome
-                        )}
-                        onChange={(e) =>
-                          toggleDisciplina(
-                            nome,
-                            e.target.checked
-                          )
-                        }
-                      />
-                      {' '}{nome}
-                    </label>
-                  </div>
-                ))}
+                <Select
+                  isMulti
+                  isSearchable
+                  placeholder="Digite o nome da disciplina..."
+                  noOptionsMessage={() => "Nenhuma disciplina encontrada"}
+                  options={disciplinas.map((disciplina) => ({
+                    value: disciplina.nome_componente,
+                    label: disciplina.nome_componente
+                  }))}
+                  value={periodoAtual.disciplinasReprovadas.map((nome) => ({
+                    value: nome,
+                    label: nome
+                  }))}
+                  onChange={(opcoes) => {
+                    const selecionadas = opcoes
+                      ? opcoes.map((opcao) => opcao.value)
+                      : [];
+
+                    periodoAtual.disciplinasReprovadas.forEach((nome) => {
+                      if (!selecionadas.includes(nome)) {
+                        toggleDisciplina(nome, false);
+                      }
+                    });
+
+                    selecionadas.forEach((nome) => {
+                      if (!periodoAtual.disciplinasReprovadas.includes(nome)) {
+                        toggleDisciplina(nome, true);
+                      }
+                    });
+                  }}
+                  styles={{
+                    control: (base, state) => ({
+                      ...base,
+                      minHeight: '40px',
+                      borderRadius: '4px',
+                      borderColor: state.isFocused ? '#1351b4' : '#888',
+                      boxShadow: 'none',
+                      '&:hover': {
+                        borderColor: '#1351b4'
+                      }
+                    }),
+                    menu: (base) => ({
+                      ...base,
+                      zIndex: 9999
+                    }),
+                    multiValue: (base) => ({
+                      ...base,
+                      backgroundColor: '#e8f0ff'
+                    }),
+                    multiValueLabel: (base) => ({
+                      ...base,
+                      color: '#1351b4'
+                    })
+                  }}
+                />
               </div>
 
               <div>
@@ -564,20 +616,18 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
                         <strong>Trancou:</strong>{' '}
                         {periodo.trancou ? 'Sim' : 'Não'}
                       </p>
-
                       <p>
-                        <strong>Disciplinas reprovadas:</strong>
-                      </p>
-
-                      <p>
+                        <strong>Disciplinas reprovadas:</strong>{' '}
                         {periodo.disciplinasReprovadas.length > 0
                           ? periodo.disciplinasReprovadas.join(', ')
                           : 'Nenhuma'}
                       </p>
 
+
+
                       <button
                         type="button"
-                        className="br-button"
+                        className="br-button btn-custom-cor"
                         onClick={() =>
                           removerPeriodo(periodo.periodo)
                         }

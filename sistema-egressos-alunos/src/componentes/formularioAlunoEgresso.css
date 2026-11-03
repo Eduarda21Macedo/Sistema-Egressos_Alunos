@@ -1,0 +1,257 @@
+.seletor-disciplinas {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.titulo-disciplinas {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.campo-busca-disciplinas {
+  position: relative;
+  width: 100%;
+}
+
+.campo-busca-disciplinas input {
+  width: 100%;
+  padding: 12px 40px 12px 12px;
+  border: 1px solid #aaa;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.campo-busca-disciplinas input:focus {
+  border-color: #1351b4;
+  box-shadow: 0 0 0 2px rgba(19, 81, 180, 0.12);
+}
+
+.icone-busca {
+  position: absolute;
+  right: 14px;
+  top: 9px;
+  font-size: 22px;
+  color: #666;
+  pointer-events: none;
+}
+
+.lista-sugestoes {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  max-height: 230px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  z-index: 1000;
+}
+
+.item-sugestao {
+  width: 100%;
+  padding: 11px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: none;
+  border-bottom: 1px solid #eee;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+}
+
+.item-sugestao:hover {
+  background: #eaf1ff;
+  color: #1351b4;
+}
+
+.icone-adicionar {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1351b4;
+}
+
+.sem-resultados {
+  padding: 14px;
+  color: #777;
+  font-size: 13px;
+}
+
+.disciplinas-selecionadas {
+  margin-top: 14px;
+}
+
+.subtitulo-selecionadas {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.lista-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-disciplina {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #e8f0ff;
+  color: #1351b4;
+  border: 1px solid #b8cbea;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.tag-disciplina button {
+  border: none;
+  background: transparent;
+  color: #1351b4;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+}
+
+
+
+.seletor-disciplinas {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.titulo-disciplinas {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.carrossel-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.lista-disciplinas {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  padding: 8px 2px 14px;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+
+.lista-disciplinas::-webkit-scrollbar {
+  height: 6px;
+}
+
+.lista-disciplinas::-webkit-scrollbar-thumb {
+  background: #b5b5b5;
+  border-radius: 10px;
+}
+
+.disciplina-opcao {
+  display: flex;
+  flex: 0 0 190px;
+  min-height: 90px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  text-align: left;
+  scroll-snap-align: start;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.disciplina-opcao:hover {
+  border-color: #1351b4;
+  background: #f0f5ff;
+}
+
+.disciplina-opcao.selecionada {
+  border: 2px solid #1351b4;
+  background: #e8f0ff;
+  color: #1351b4;
+  font-weight: bold;
+}
+
+.icone-selecao {
+  display: flex;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #999;
+  border-radius: 50%;
+  font-size: 16px;
+}
+
+.selecionada .icone-selecao {
+  border-color: #1351b4;
+  background: #1351b4;
+  color: #fff;
+}
+
+.nome-disciplina {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.carrossel-btn {
+  display: flex;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c8c8c8;
+  border-radius: 50%;
+  background: #fff;
+  color: #1351b4;
+  cursor: pointer;
+}
+
+.carrossel-btn:hover {
+  background: #e8f0ff;
+}
+
+.contador-disciplinas {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #555;
+}
+
+@media (max-width: 600px) {
+  .disciplina-opcao {
+    flex-basis: 160px;
+  }
+
+  .carrossel-btn {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .carrossel-container {
+    gap: 5px;
+  }
+}
