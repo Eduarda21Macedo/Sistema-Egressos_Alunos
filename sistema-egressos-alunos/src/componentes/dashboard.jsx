@@ -643,6 +643,38 @@ function formatarDataHora(data) {
     buscarNoticias();
   }, []);
 
+        useEffect(() => {
+    if (!anosInstitucionalUnicos.includes(anoSelecionadoCardPequeno)) {
+      return;
+    }
+
+    async function buscarAlemPrazo() {
+      try {
+        const resposta = await fetch(
+          `http://localhost:3001/api/alem-do-prazo?ano=${anoSelecionadoCardPequeno}&prazo=8`
+        );
+
+        if (!resposta.ok) {
+          throw new Error('Rota indisponível');
+        }
+
+        const dados = await resposta.json();
+        setAlemPrazo({
+          total: dados.total.ativos,
+          quantidade: dados.total.alemPrazo,
+          percentual: dados.total.percentualAlemPrazo,
+        });
+      } catch (err) {
+        console.error('Erro ao buscar além do prazo:', err);
+      }
+    }
+
+    buscarAlemPrazo();
+  }, [anoSelecionadoCardPequeno, anosInstitucionalUnicos.join(',')]);
+
+
+
+
 
   return (
     <div className="container-lg my-4">
@@ -674,7 +706,81 @@ function formatarDataHora(data) {
               </div>
             </div>
           </div> */}
+           <div className="br-card">
+            <div className="card-header">
+              <h2 className="text-weight-bold text-up-01 m-0">Tempo de Conclusão por Coorte</h2>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
+                <select
+                  className="br-select"
+                  value={tcAgrupar}
+                  onChange={(e) => setTcAgrupar(e.target.value)}
+                  style={{ padding: '6px' }}
+                >
+                  <option value="ano">Coorte por ano</option>
+                  <option value="semestre">Coorte por semestre</option>
+                </select>
+                <select
+                  className="br-select"
+                  value={tcPrazo}
+                  onChange={(e) => setTcPrazo(Number(e.target.value))}
+                  style={{ padding: '6px' }}
+                >
+                  {[10, 12, 14, 16].map((n) => (
+                    <option key={n} value={n}>Coorte completa após {n} semestres</option>
+                  ))}
+                </select>
+                <label style={{ fontSize: '13px' }}>
+                  <input
+                    type="checkbox"
+                    checked={tcMostrarIncompletas}
+                    onChange={(e) => setTcMostrarIncompletas(e.target.checked)}
+                  />{' '}
+                  Mostrar coortes incompletas
+                </label>
+              </div>
+            </div>
+            <div className="card-content">
+              <div className="grafico-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={tcDadosGrafico}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="rotulo" />
+                    <YAxis unit=" sem." />
+                    <Tooltip formatter={(valor) => (valor === null || valor === undefined ? '—' : `${valor} semestres`)} />
+                    <Legend />
+                    <Bar dataKey="mediaSemestres" name="Média" fill="#1351b4" />
+                    <Bar dataKey="medianaSemestres" name="Mediana" fill="#1a5c4a" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <p style={{ fontSize: '12px', marginTop: '6px' }}>
+                Semestres contados a partir do de ingresso (ingresso e conclusão no mesmo semestre = 1), considerando só
+                quem concluiu. Em coortes incompletas, só aparecem os que concluíram mais rápido, então a média fica
+                artificialmente baixa — por isso elas ficam ocultas por padrão.
+              </p>
+            </div>
 
+            <div className="card-compacto">
+              <div className="card-header">
+                <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio de Conclusão</h2>
+              </div>
+              <div className="card-content card-numero">
+                {tcGeral && tcGeral.mediaSemestres !== null ? (
+                  <>
+                    <span className="valor">{tcGeral.mediaSemestres}</span>
+                    <span className="legenda">
+                      semestres (≈ {tcGeral.mediaAnos} anos), média de {tcGeral.concluidosComData} concluintes de coortes completas
+                    </span>
+                    <span className="legenda">Mediana: {tcGeral.medianaSemestres} semestres</span>
+                  </>
+                ) : (
+                  <span className="legenda">Sem coortes completas com data de conclusão.</span>
+                )}
+              </div>
+            </div>
+
+
+          </div>
           <div className="br-card">
             <div className="card-header">
               <h2 className="text-weight-bold text-up-01 m-0">Numero de Trancamentos Semestral</h2>
@@ -701,7 +807,7 @@ function formatarDataHora(data) {
                 className="br-select"
                 value={anoSelecionado || ''}
                 onChange={(e) => setAnoSelecionado(Number(e.target.value))}
-                style={{ marginTop: '8px', padding: '4px', maxWidth: '150px' }}
+                style={{ marginTop: '8px', padding: '4px', maxWidth: '100px' }}
               >
                 {anosUnicos.map((ano) => (
                   <option key={ano} value={ano}>
@@ -712,9 +818,9 @@ function formatarDataHora(data) {
             </div>
             <div className="card-content">
               <div className="grafico-container">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={disciplinasDoAnoSelecionado}>
-                    <XAxis dataKey="disciplina" angle={-15} textAnchor="end" height={60} />
+                <ResponsiveContainer width="90%" height="90%">
+                  <BarChart data={disciplinasDoAnoSelecionado} margin={{ top: 20, right: 30, left: 10, bottom: 60 }}>
+                   <XAxis  dataKey="disciplina"   interval={0}  angle={-45} textAnchor="end"  height={90}  tick={{ fontSize: 7 }} dx={-5} dy={5}/>
                     <YAxis />
                     <Tooltip />
                     <Bar dataKey="quantidade" fill="#092288" />
@@ -821,81 +927,6 @@ function formatarDataHora(data) {
             </div>
           </div>
 
-          <div className="br-card">
-            <div className="card-header">
-              <h2 className="text-weight-bold text-up-01 m-0">Tempo de Conclusão por Coorte</h2>
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginTop: '8px' }}>
-                <select
-                  className="br-select"
-                  value={tcAgrupar}
-                  onChange={(e) => setTcAgrupar(e.target.value)}
-                  style={{ padding: '6px' }}
-                >
-                  <option value="ano">Coorte por ano</option>
-                  <option value="semestre">Coorte por semestre</option>
-                </select>
-                <select
-                  className="br-select"
-                  value={tcPrazo}
-                  onChange={(e) => setTcPrazo(Number(e.target.value))}
-                  style={{ padding: '6px' }}
-                >
-                  {[10, 12, 14, 16].map((n) => (
-                    <option key={n} value={n}>Coorte completa após {n} semestres</option>
-                  ))}
-                </select>
-                <label style={{ fontSize: '13px' }}>
-                  <input
-                    type="checkbox"
-                    checked={tcMostrarIncompletas}
-                    onChange={(e) => setTcMostrarIncompletas(e.target.checked)}
-                  />{' '}
-                  Mostrar coortes incompletas
-                </label>
-              </div>
-            </div>
-            <div className="card-content">
-              <div className="grafico-container">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={tcDadosGrafico}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="rotulo" />
-                    <YAxis unit=" sem." />
-                    <Tooltip formatter={(valor) => (valor === null || valor === undefined ? '—' : `${valor} semestres`)} />
-                    <Legend />
-                    <Bar dataKey="mediaSemestres" name="Média" fill="#1351b4" />
-                    <Bar dataKey="medianaSemestres" name="Mediana" fill="#1a5c4a" />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-              <p style={{ fontSize: '12px', marginTop: '6px' }}>
-                Semestres contados a partir do de ingresso (ingresso e conclusão no mesmo semestre = 1), considerando só
-                quem concluiu. Em coortes incompletas, só aparecem os que concluíram mais rápido, então a média fica
-                artificialmente baixa — por isso elas ficam ocultas por padrão.
-              </p>
-            </div>
-
-            <div className="card-compacto">
-              <div className="card-header">
-                <h2 className="text-weight-bold text-up-01 m-0">Tempo Médio de Conclusão</h2>
-              </div>
-              <div className="card-content card-numero">
-                {tcGeral && tcGeral.mediaSemestres !== null ? (
-                  <>
-                    <span className="valor">{tcGeral.mediaSemestres}</span>
-                    <span className="legenda">
-                      semestres (≈ {tcGeral.mediaAnos} anos), média de {tcGeral.concluidosComData} concluintes de coortes completas
-                    </span>
-                    <span className="legenda">Mediana: {tcGeral.medianaSemestres} semestres</span>
-                  </>
-                ) : (
-                  <span className="legenda">Sem coortes completas com data de conclusão.</span>
-                )}
-              </div>
-            </div>
-
-
-          </div>
 
           <div className="br-card">
             <div className="card-header">

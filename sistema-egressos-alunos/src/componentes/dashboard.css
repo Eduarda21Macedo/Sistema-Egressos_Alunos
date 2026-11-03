@@ -228,3 +228,184 @@
   border-bottom: none !important;
   padding-bottom: 0 !important;
 }
+
+
+/* ===== Redesign do dashboard: cole no FINAL do dashboard.css ===== */
+.dashboard-layout {
+  --verde-900: #123f33;
+  --verde-700: #1a5c4a;
+  --verde-100: #e8f2ef;
+  --texto: #1c2b27;
+  --texto-suave: #5b6b66;
+  --borda: #dfe7e4;
+}
+
+/* Cabeçalho: título à esquerda, filtros alinhados */
+.dashboard-layout .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.dashboard-layout .card-header h2 {
+  color: var(--verde-900) !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* o div dos filtros tem margin-top inline */
+.dashboard-layout .card-header > div {
+  margin-top: 0 !important;
+}
+
+.dashboard-layout .card-header label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+
+.dashboard-layout input[type="checkbox"] {
+  accent-color: var(--verde-700);
+}
+
+/* Selects com tamanho único (alguns têm padding inline) */
+.dashboard-layout .br-select {
+  height: 36px;
+  padding: 0 8px !important;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.dashboard-layout .br-select:focus {
+  outline: 2px solid var(--verde-700);
+}
+
+/* Gráficos (Recharts) */
+.dashboard-layout .recharts-cartesian-grid line {
+  stroke: #e7edeb;
+}
+
+.dashboard-layout .recharts-text {
+  fill: var(--texto-suave);
+  font-size: 12px;
+}
+
+.dashboard-layout .recharts-legend-item-text {
+  color: var(--texto) !important;
+  font-size: 13px;
+}
+
+.dashboard-layout .recharts-default-tooltip {
+  border: 1px solid var(--borda) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 16px rgba(18, 63, 51, 0.1);
+}
+
+/* Cards de número (KPI) alinhados à esquerda */
+.dashboard-layout .card-numero {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.dashboard-layout .card-numero .valor {
+  font-size: 40px !important;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Feminino / Masculino lado a lado, com divisória */
+.dashboard-layout .criticos-comparativo {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.dashboard-layout .criticos-comparativo > * {
+  flex: 1;
+}
+
+.dashboard-layout .criticos-comparativo > * + * {
+  border-left: 1px solid var(--borda);
+  padding-left: 20px;
+}
+
+.dashboard-layout .criticos-comparativo .valor {
+  font-size: 40px;
+  color: var(--verde-700);
+  letter-spacing: -0.02em;
+}
+
+/* Painéis de resumo dentro de cards de gráfico */
+.dashboard-layout .br-card > .card-compacto {
+  margin: 4px 20px 20px;
+  min-width: 0;
+  background: var(--verde-100);
+  border-radius: 12px;
+}
+
+.dashboard-layout .br-card > .card-compacto .card-header {
+  padding: 14px 16px 4px !important;
+}
+
+.dashboard-layout .br-card > .card-compacto .card-content {
+  padding: 4px 16px 16px !important;
+}
+
+/* Seletor de ano fixo na lateral */
+.dashboard-layout .seletor-ano-global {
+  position: sticky;
+  top: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+.dashboard-layout .seletor-ano-global label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+  white-space: nowrap;
+}
+
+.dashboard-layout .seletor-ano-global .br-select {
+  flex: 1;
+}
+
+/* Celular: resumo e seletor de ano primeiro */
+@media (max-width: 900px) {
+  .dashboard-layout .dashboard-sidebar {
+    order: -1;
+  }
+}
+
+
+/* Seletor do contêiner do card */
+.card-container {
+  /* Define uma altura mínima fixa suficiente para o conteúdo */
+  min-height: 600px; /* Ajusta este valor conforme a necessidade */
+  
+  /* Mantém o espaçamento interno para o gráfico não colar nas bordas */
+  padding: 24px;
+  
+  /* Garante uma estrutura flexível */
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* Ficheiro .css */
+.seu-card {
+  height: 500px !important; /* Força a altura do card */
+  padding-bottom: 40px;     /* Dá espaço extra na parte inferior */
+}
+

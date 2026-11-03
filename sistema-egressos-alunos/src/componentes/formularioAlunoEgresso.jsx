@@ -195,6 +195,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
       // O valor inicial deverá ser ajustado à regra de validação
       // adotada pelo sistema.
       validacao: 'DEPENDENTE',
+        
 
       historicoAcademico: aluno.historicoAcademico,
 
@@ -695,31 +696,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
                 </select>
               </div>
 
-              <div>
-                <label
-                  htmlFor="localizacao"
-                  className="campo-label"
-                >
-                  Localização do emprego:
-                </label>
 
-                <select
-                  id="localizacao"
-                  value={egresso.localizacao}
-                  onChange={(e) =>
-                    atualizarEgresso(
-                      'localizacao',
-                      e.target.value
-                    )
-                  }
-                  className="meu-input-customizado"
-                >
-                  <option value="NACIONAL">Nacional</option>
-                  <option value="INTERNACIONAL">
-                    Internacional
-                  </option>
-                </select>
-              </div>
 
               {egresso.statusEmpregabilidade === '1' && (
                 <>
@@ -803,6 +780,33 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
                       <option value="HIBRIDO">Híbrido</option>
                     </select>
                   </div>
+
+                  <div>
+                    <label
+                      htmlFor="localizacao"
+                      className="campo-label"
+                    >
+                      Localização do emprego:
+                    </label>
+
+                    <select
+                      id="localizacao"
+                      value={egresso.localizacao}
+                      onChange={(e) =>
+                        atualizarEgresso(
+                          'localizacao',
+                          e.target.value
+                        )
+                      }
+                      className="meu-input-customizado"
+                    >
+                      <option value="NACIONAL">Nacional</option>
+                      <option value="INTERNACIONAL">
+                        Internacional
+                      </option>
+                    </select>
+                  </div>
+
 
                   <div>
                     <label
