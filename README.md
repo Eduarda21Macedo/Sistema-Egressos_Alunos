@@ -58,4 +58,48 @@ erDiagram
     inst_discente ||--o{ inst_situacao_periodo : "tem situação em"
     inst_discente ||--o{ inst_matricula_componente : "matriculado em"
 ```
+# Como executar
+
+## 1. Banco de dados (MySQL 8)
+
+O back conecta em `localhost:3306`, usuário `usuario`, senha `*****`, banco `sistema_egresso` (ver `back/db.js`).
+
+1. Crie o banco, se ainda não existir:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS sistema_egresso CHARACTER SET utf8mb4;
+   ```
+2. Rode o script das tabelas `inst_*` (`inst_discente`, `inst_situacao_periodo`, `inst_matricula_componente`, `inst_importacao`, `inst_status_matricula` + os `INSERT` do mapeamento de status). A tabela `usuario` precisa existir antes, por causa da chave estrangeira de `inst_importacao`.
+3. Os indicadores novos dependem da tabela `inst_status_matricula` preenchida. Se aparecer um status novo no CSV, basta inserir a linha com a categoria dele; não precisa mexer no código.
+
+## 2. Back-end (porta 3001)
+
+```bash
+cd back
+npm install
+node server.js
+```
+
+Deve aparecer `Conectado ao DB!`.
+
+Para criar o coordenador (usado para importar os CSVs):
+
+```bash
+node scripts/criarCoordenador.js
+```
+
+## 3. Front-end
+
+```bash
+cd front
+npm install
+npm run dev
+```
+
+Abra o endereço que o Vite mostrar (normalmente `http://localhost:5173`).
+
+## 4. Importar os dados
+
+1. Entre como coordenador no front.
+2. Vá em **Importar dados** e envie, nesta ordem: `discente.csv`, `discentes_por_situacao_e_periodo.csv`, `matricula_componente_discente.csv`.
+3. Abra o **Dashboard**.
 
