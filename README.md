@@ -40,24 +40,7 @@ Centralizar dados institucionais (matrículas, situação por período, componen
 | Semestre de evasão | Sim |
 | Participação feminina no ingresso | Sim |
 
-## Modelo de dados
 
-O banco tem duas camadas:
-
-- **Aplicação:** `usuario`, `coordenador`, `aluno`, `egresso`, `historico_academico`, `depoimento`, `noticias`.
-- **Institucional (dados mascarados):** `inst_discente`, `inst_situacao_periodo`, `inst_matricula_componente`, `inst_importacao`.
-
-```mermaid
-erDiagram
-    usuario ||--o| coordenador : "é"
-    usuario ||--o| aluno : "possui"
-    usuario ||--o{ noticias : "escreve"
-    aluno ||--o{ historico_academico : "pertence a"
-    aluno ||--o| egresso : "também é"
-    aluno ||--o{ depoimento : "escreve"
-    inst_discente ||--o{ inst_situacao_periodo : "tem situação em"
-    inst_discente ||--o{ inst_matricula_componente : "matriculado em"
-```
 # Como executar
 
 ## 1. Banco de dados (MySQL 8)
