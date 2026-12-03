@@ -7,6 +7,7 @@ import Validar from './componentes/validar';
 import LoginUsuario from './componentes/loginUsuario';
 import FormularioAlunoEgresso from './componentes/formularioAlunoEgresso';
 import Noticias from './componentes/noticias';
+import MeuCadastro from './componentes/meuCadastro';
 import { API } from './api';
 
 // A sessão fica no sessionStorage: sobrevive a um F5, some ao fechar a aba.
@@ -111,6 +112,9 @@ export default function App() {
         {paginaAtual === 'validar' && coordenadorLogado && <Validar token={token} />}
         {paginaAtual === 'depoimentos' && <Depoimentos cadastroDepoimento={cadastroDepoimento} logado={!!sessao} irParaLogin={() => mudarPagina('loginUsuario')} />}
         {paginaAtual === 'noticias' && <Noticias token={token} />}
+        {paginaAtual === 'meuCadastro' && sessao && !coordenadorLogado && (
+          <MeuCadastro token={token} aoAtualizarNome={(nome) => setSessao((s) => ({ ...s, nome }))} />
+        )}
         {paginaAtual === 'loginUsuario' && <LoginUsuario mudarPagina={mudarPagina} aoLogarUsuario={aoLogarUsuario} />}
       </div>
 

@@ -14,6 +14,7 @@ const ALUNO_INICIAL = {
   periodoIngresso: '',
   status: 'ATIVO',
   historicoAcademico: [],
+  informacaoComplementar: '',
 };
 
 const EGRESSO_INICIAL = {
@@ -186,6 +187,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
       senha: aluno.senha,
       matricula: aluno.matricula.trim(),
       sexo: aluno.sexo || null,
+      informacaoComplementar: aluno.informacaoComplementar.trim() || null,
 
       dataIngresso: aluno.dataIngresso,
       anoIngresso: Number(aluno.anoIngresso),
@@ -838,6 +840,33 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
               )}
             </>
           )}
+
+          {/* PERGUNTA FINAL */}
+
+          <div>
+            <label
+              htmlFor="informacaoComplementar"
+              className="campo-label"
+            >
+              Há alguma informação complementar que não foi contemplada neste formulário? (opcional)
+            </label>
+
+            <textarea
+              id="informacaoComplementar"
+              rows={4}
+              maxLength={2000}
+              value={aluno.informacaoComplementar}
+              onChange={(e) =>
+                atualizarAluno('informacaoComplementar', e.target.value)
+              }
+              placeholder="Ex.: outra formação, pausa no curso, situação que queira registrar..."
+              className="meu-input-customizado"
+              style={{ resize: 'vertical', minHeight: 96 }}
+            />
+            <small style={{ color: '#666' }}>
+              {aluno.informacaoComplementar.length}/2000
+            </small>
+          </div>
 
           <button
             type="submit"

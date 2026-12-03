@@ -28,6 +28,7 @@ app.use(require('./route/indicadores'));
 app.use(require('./route/noticias'));
 app.use(require('./route/cadastros'));
 app.use(require('./route/login'));
+app.use(require('./route/meuCadastro'));
 app.use(require('./route/validacao'));
 
 app.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));

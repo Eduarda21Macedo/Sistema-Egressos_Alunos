@@ -5,54 +5,25 @@ const limiteEnvio = require('../middlewares/limiteEnvio');
 
 const route = express.Router();
 
+const {
+  EMAIL_VALIDO,
+  ErroCadastro,
+  validarDadosProfissionais,
+  validarInformacaoComplementar,
+} = require('../utils/validacoesCadastro');
+
 const STATUS_PERMITIDOS = ['ATIVO', 'TRANCADO', 'JUBILADO', 'EVADIDO', 'DESLIGADO', 'CONCLUIDO', 'ABANDONO'];
-const MODALIDADES = ['PRESENCIAL', 'REMOTO', 'HIBRIDO'];
-const NIVEIS = ['NAOATUA', 'ESTAGIO', 'JUNIOR', 'PLENO', 'SENIOR', 'GERENCIA'];
-const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATA_VALIDA = /^\d{4}-\d{2}-\d{2}$/;
 
-// Erro de validação: vira 400 com a mensagem para o usuário.
-class ErroCadastro extends Error {}
-
 function validarEgresso(egresso, dataIngresso) {
-  const {
-    dataConclusao,
-    statusEmpregabilidade,
-    localizacao,
-    cargoAlinhadoArea,
-    modalidade,
-    cargoAtual,
-    nivelCargo,
-  } = egresso || {};
-
+  const { dataConclusao } = egresso || {};
   if (!DATA_VALIDA.test(dataConclusao || '')) {
     throw new ErroCadastro('A data de conclusão é obrigatória para egressos.');
   }
   if (dataConclusao < dataIngresso) {
     throw new ErroCadastro('A conclusão não pode ser anterior ao ingresso no curso.');
   }
-  if (
-    !['NACIONAL', 'INTERNACIONAL'].includes(localizacao) ||
-    ![0, 1].includes(statusEmpregabilidade) ||
-    !['Sim', 'Não'].includes(cargoAlinhadoArea)
-  ) {
-    throw new ErroCadastro('Dados do egresso inválidos.');
-  }
-
-  const empregado = statusEmpregabilidade === 1;
-  if (empregado && (!cargoAtual?.trim() || !MODALIDADES.includes(modalidade) || !NIVEIS.includes(nivelCargo))) {
-    throw new ErroCadastro('Informe corretamente os dados profissionais do egresso.');
-  }
-
-  return {
-    empregado,
-    localizacao,
-    cargoAlinhado: empregado ? cargoAlinhadoArea === 'Sim' : null,
-    modalidade: empregado ? modalidade : null,
-    cargoAtual: empregado ? cargoAtual.trim().slice(0, 100) : null,
-    nivelCargo: empregado ? nivelCargo : 'NAOATUA',
-    dataConclusao,
-  };
+  return { ...validarDadosProfissionais(egresso), dataConclusao };
 }
 
 function validarHistorico(historicoAcademico) {
@@ -78,7 +49,7 @@ route.post('/cadastros', limiteEnvio, async (req, res) => {
   const {
     tipoCadastro, nome, email, senha, matricula, sexo,
     dataIngresso, anoIngresso, periodoIngresso, status,
-    historicoAcademico, egresso,
+    historicoAcademico, egresso, informacaoComplementar,
   } = req.body;
 
   try {
@@ -120,6 +91,7 @@ route.post('/cadastros', limiteEnvio, async (req, res) => {
 
     const dadosEgresso = tipoCadastro === 'egresso' ? validarEgresso(egresso, dataIngresso) : null;
     const historico = tipoCadastro === 'aluno' ? validarHistorico(historicoAcademico) : [];
+    const complementar = validarInformacaoComplementar(informacaoComplementar);
 
     const senhaHash = await bcrypt.hash(senha, 10);
 
@@ -132,10 +104,10 @@ route.post('/cadastros', limiteEnvio, async (req, res) => {
       );
 
       const { rows: [aluno] } = await cliente.query(
-        `INSERT INTO aluno (usuario_id, sexo, periodo_ingresso, ano_ingresso, data_ingresso, status)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        `INSERT INTO aluno (usuario_id, sexo, periodo_ingresso, ano_ingresso, data_ingresso, status, informacao_complementar)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
         [usuario.id, typeof sexo === 'string' && sexo.trim() ? sexo.trim().slice(0, 20) : null,
-         periodoIngresso.trim(), anoIngresso, dataIngresso, status]
+         periodoIngresso.trim(), anoIngresso, dataIngresso, status, complementar]
       );
 
       for (const p of historico) {

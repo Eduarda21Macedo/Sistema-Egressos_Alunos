@@ -604,12 +604,16 @@ rota('/api/taxa-trancamento', 'Erro ao calcular taxa de trancamento', async (req
 });
 
 
-// Discentes em situação de risco, sobre TODO o histórico (sem filtro de ano).
+// Discentes em situação de risco.
 //  - crítico (art. 127): 3+ reprovações no mesmo componente, OU reprovação em todos os
 //    componentes de algum semestre
 //  - alerta: não é crítico e tem 2 reprovações no mesmo componente
-//  - por padrão só discentes com status_atual ATIVO*; todos=1 inclui qualquer status
-async function calcularRisco(soAtivos) {
+//  - sem ano: todo o histórico; por padrão só discentes com status_atual ATIVO*
+//    (todos=1 inclui qualquer status)
+//  - com ano: a foto daquele ano — discentes que cursaram alguma disciplina no ano,
+//    avaliados com as matrículas até o fim dele (o status atual não importa)
+async function calcularRisco({ soAtivos, ano }) {
+  const temAno = Number.isInteger(ano);
   const linhas = await db.query(`
     SELECT m.id_discente_mascarado AS id, m.codigo_componente AS codigo,
            m.ano_matricula AS ano, m.periodo_matricula AS periodo,
@@ -617,8 +621,13 @@ async function calcularRisco(soAtivos) {
       FROM inst_matricula_componente m
       JOIN inst_discente d ON d.id_discente_mascarado = m.id_discente_mascarado
      WHERE m.${FILTRO_MATRICULA}
-       ${soAtivos ? "AND d.status_atual LIKE 'ATIVO%'" : ''}
-  `);
+       ${temAno
+         ? `AND m.ano_matricula <= $1
+            AND m.id_discente_mascarado IN (
+                  SELECT id_discente_mascarado FROM inst_matricula_componente
+                   WHERE ano_matricula = $1 AND ${FILTRO_MATRICULA})`
+         : soAtivos ? "AND d.status_atual LIKE 'ATIVO%'" : ''}
+  `, temAno ? [ano] : []);
 
   const alunos = new Map();
   linhas.forEach((l) => {
@@ -654,7 +663,7 @@ async function calcularRisco(soAtivos) {
   const porId = (x, y) => x.id - y.id;
   criticos.sort(porId);
   alertas.sort(porId);
-  return { totalCriticos: criticos.length, totalAlertas: alertas.length, criticos, alertas };
+  return { ano: temAno ? ano : null, totalCriticos: criticos.length, totalAlertas: alertas.length, criticos, alertas };
 }
 
 // O cálculo lê todas as matrículas; como os dados só mudam numa importação,
@@ -662,12 +671,19 @@ async function calcularRisco(soAtivos) {
 const cacheRisco = new Map();
 const VALIDADE_CACHE_MS = 60 * 60 * 1000;
 
-function riscoEmCache(soAtivos) {
-  const guardado = cacheRisco.get(soAtivos);
+// Lê ?ano= e ?todos=1 da requisição.
+function filtroRisco(query) {
+  const ano = parseInt(query.ano, 10);
+  return Number.isInteger(ano) ? { ano } : { soAtivos: query.todos !== '1' };
+}
+
+function riscoEmCache(filtro) {
+  const chave = filtro.ano !== undefined ? `ano:${filtro.ano}` : `ativos:${filtro.soAtivos}`;
+  const guardado = cacheRisco.get(chave);
   if (guardado && Date.now() - guardado.em < VALIDADE_CACHE_MS) return guardado.promessa;
-  const promessa = calcularRisco(soAtivos);
-  cacheRisco.set(soAtivos, { promessa, em: Date.now() });
-  promessa.catch(() => cacheRisco.delete(soAtivos)); // erro não fica guardado
+  const promessa = calcularRisco(filtro);
+  cacheRisco.set(chave, { promessa, em: Date.now() });
+  promessa.catch(() => cacheRisco.delete(chave)); // erro não fica guardado
   return promessa;
 }
 
@@ -677,16 +693,17 @@ function limparCacheIndicadores() {
 }
 
 // Público: só os totais.
-// GET /api/discentes-risco?todos=1
+// GET /api/discentes-risco?ano=2025   ou   ?todos=1
 rota('/api/discentes-risco', 'Erro ao calcular discentes em risco', async (req, res) => {
-  const { totalCriticos, totalAlertas } = await riscoEmCache(req.query.todos !== '1');
-  res.status(200).json({ totalCriticos, totalAlertas });
+  const { ano, totalCriticos, totalAlertas } = await riscoEmCache(filtroRisco(req.query));
+  res.status(200).json(ano === null ? { totalCriticos, totalAlertas } : { ano, totalCriticos, totalAlertas });
 });
 
 // Coordenador: lista por discente (id mascarado) e motivos.
-// GET /api/discentes-risco/detalhe?todos=1
+// GET /api/discentes-risco/detalhe?ano=2025   ou   ?todos=1
 rota('/api/discentes-risco/detalhe', 'Erro ao calcular discentes em risco', async (req, res) => {
-  res.status(200).json(await riscoEmCache(req.query.todos !== '1'));
+  const { ano, ...resultado } = await riscoEmCache(filtroRisco(req.query));
+  res.status(200).json(ano === null ? resultado : { ano, ...resultado });
 }, auth);
 
 

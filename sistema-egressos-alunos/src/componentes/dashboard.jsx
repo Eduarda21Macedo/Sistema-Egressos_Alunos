@@ -66,7 +66,7 @@ function Dashboard({ depoimentosDash = [] }) {
           <SeletorAno ano={anoSidebar} anos={anosInstitucional} onChange={setAnoSidebar} />
           <CardDiscentesAtivos ano={anoSidebar} />
           <CardEgressosPorAno ano={anoSidebar} />
-          <CardDiscentesCriticos />
+          <CardDiscentesCriticos ano={anoSidebar} />
           <CardAlemPrazo ano={anoSidebar} />
           <CardsEgressos />
         </div>

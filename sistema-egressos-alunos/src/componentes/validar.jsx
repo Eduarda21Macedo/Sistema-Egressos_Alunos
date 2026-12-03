@@ -21,6 +21,7 @@ const ABAS = {
         valor: (r) => `${formatarData(r.dataIngresso)}${r.periodo_ingresso ? ` (${r.periodo_ingresso})` : ''}`,
       },
       { titulo: 'Conclusão', valor: (r) => formatarData(r.dataConclusao) },
+      { titulo: 'Informação complementar', valor: (r) => r.informacao_complementar || '—', largo: true },
     ],
   },
   egresso: {
@@ -34,6 +35,7 @@ const ABAS = {
       { titulo: 'Modalidade', valor: (r) => r.modalidade || '—' },
       { titulo: 'Nível', valor: (r) => r.nivel_cargo || '—' },
       { titulo: 'Localização', valor: (r) => r.localizacao || '—' },
+      { titulo: 'Informação complementar', valor: (r) => r.informacao_complementar || '—', largo: true },
     ],
   },
 

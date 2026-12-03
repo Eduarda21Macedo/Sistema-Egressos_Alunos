@@ -11,6 +11,7 @@ const SELECT_PENDENTES = `
   SELECT a.id, u.nome, u.matricula, a.status, a.periodo_ingresso,
          a.data_ingresso AS "dataIngresso",
          e.data_conclusao AS "dataConclusao",
+         a.informacao_complementar,
          e.cargo_atual, e.modalidade, e.nivel_cargo, e.localizacao
     FROM aluno a
     JOIN usuario u    ON u.id = a.usuario_id

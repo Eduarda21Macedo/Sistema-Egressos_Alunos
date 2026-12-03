@@ -1,6 +1,8 @@
 import React from 'react';
 import './menu.css';
 function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nomeUsuario, aoSair }) {
+  // aluno/egresso logado pode atualizar o próprio cadastro
+  const alunoLogado = usuarioLogado && !coordenadorLogado;
   return(
   <nav className="menu-verde" aria-label="Menu principal"> 
           <button
@@ -24,6 +26,12 @@ function Menu({ mudarPagina, paginaAtual, coordenadorLogado, usuarioLogado, nome
            type="button" onClick={() => mudarPagina('depoimentos')}>
           Depoimentos
           </button>
+          {alunoLogado && (
+          <button className={`br-button btn-custom-cor ${paginaAtual === 'meuCadastro' ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
+           type="button" onClick={() => mudarPagina('meuCadastro')}>
+          Meu Cadastro
+          </button>
+          )}
           </>
           ) : ( 
           <button

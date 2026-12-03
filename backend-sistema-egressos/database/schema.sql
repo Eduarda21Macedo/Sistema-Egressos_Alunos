@@ -166,3 +166,27 @@ ALTER TABLE inst_situacao_periodo     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inst_matricula_componente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inst_status_matricula     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inst_importacao           ENABLE ROW LEVEL SECURITY;
+
+-- =====================================================================
+-- Atualização do próprio cadastro (também em migracoes/002_atualizacao_cadastro.sql)
+-- =====================================================================
+ALTER TABLE aluno ADD COLUMN IF NOT EXISTS informacao_complementar text;
+ALTER TABLE aluno DROP CONSTRAINT IF EXISTS aluno_informacao_complementar_tamanho;
+ALTER TABLE aluno ADD CONSTRAINT aluno_informacao_complementar_tamanho
+  CHECK (char_length(informacao_complementar) <= 2000);
+
+-- Quando o próprio usuário atualizou o cadastro pela última vez (nulo = nunca)
+ALTER TABLE aluno ADD COLUMN IF NOT EXISTS atualizado_em timestamptz;
+
+-- Histórico: uma linha por atualização, só com os campos que mudaram.
+-- alteracoes = { "campo": { "de": valor_antigo, "para": valor_novo }, ... }
+CREATE TABLE IF NOT EXISTS cadastro_atualizacao (
+  id          integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  usuario_id  integer NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  alteracoes  jsonb NOT NULL,
+  alterado_em timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_cadastro_atualizacao_usuario ON cadastro_atualizacao (usuario_id, alterado_em DESC);
+
+-- Mesma proteção das outras tabelas: só a API Express acessa.
+ALTER TABLE cadastro_atualizacao ENABLE ROW LEVEL SECURITY;
