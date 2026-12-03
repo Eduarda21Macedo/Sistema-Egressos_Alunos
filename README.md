@@ -41,48 +41,82 @@ Centralizar dados institucionais (matrículas, situação por período, componen
 | Participação feminina no ingresso | Sim |
 
 
-# Como executar
+# Arquitetura
 
-## 1. Banco de dados (MySQL 8)
+| Parte | Pasta | Onde roda |
+|---|---|---|
+| Front (React + Vite) | `sistema-egressos-alunos/` | GitHub Pages |
+| API (Express) | `backend-sistema-egressos/` | Render (plano grátis) |
+| Banco (PostgreSQL) | `backend-sistema-egressos/database/schema.sql` | Supabase (plano grátis) |
 
-O back conecta em `localhost:3306`, usuário `usuario`, senha `*****`, banco `sistema_egresso` (ver `back/db.js`).
+O front só fala com a API; só a API fala com o banco.
 
-1. Crie o banco, se ainda não existir:
-   ```sql
-   CREATE DATABASE IF NOT EXISTS sistema_egresso CHARACTER SET utf8mb4;
-   ```
-2. Rode o script das tabelas `inst_*` (`inst_discente`, `inst_situacao_periodo`, `inst_matricula_componente`, `inst_importacao`, `inst_status_matricula` + os `INSERT` do mapeamento de status). A tabela `usuario` precisa existir antes, por causa da chave estrangeira de `inst_importacao`.
-3. Os indicadores novos dependem da tabela `inst_status_matricula` preenchida. Se aparecer um status novo no CSV, basta inserir a linha com a categoria dele; não precisa mexer no código.
+**Limites dos planos grátis:** a API no Render "dorme" depois de 15 min sem acesso e leva cerca de 1 min para acordar no acesso seguinte. O projeto do Supabase pausa depois de uma semana sem atividade (reative no painel).
 
-## 2. Back-end (porta 3001)
+# Como executar localmente
 
-```bash
-cd back
-npm install
-node server.js
-```
+## 1. Banco
 
-Deve aparecer `Conectado ao DB!`.
+Use um Postgres (o do Supabase ou um local) e rode `backend-sistema-egressos/database/schema.sql` nele (no Supabase: **SQL Editor**, cole o arquivo e clique em **Run**). O script pode ser rodado de novo sem problema.
 
-Para criar o coordenador (usado para importar os CSVs):
+## 2. API (porta 3001)
 
 ```bash
-node scripts/criarCoordenador.js
-```
-
-## 3. Front-end
-
-```bash
-cd front
+cd backend-sistema-egressos
+cp .env.example .env     # preencha DATABASE_URL e JWT_SECRET
 npm install
 npm run dev
 ```
 
-Abra o endereço que o Vite mostrar (normalmente `http://localhost:5173`).
+Deve aparecer `Conectado ao banco!`. Para criar o primeiro coordenador:
 
-## 4. Importar os dados
+```bash
+npm run criar-coordenador -- "Nome" email@exemplo.com "senha-com-8+" matricula 000.000.000-00
+```
 
-1. Entre como coordenador no front.
-2. Vá em **Importar dados** e envie, nesta ordem: `discente.csv`, `discentes_por_situacao_e_periodo.csv`, `matricula_componente_discente.csv`.
-3. Abra o **Dashboard**.
+## 3. Front
 
+```bash
+cd sistema-egressos-alunos
+npm install
+npm run dev
+```
+
+Abra `http://localhost:5173`. Sem `VITE_API_URL`, o front usa `http://localhost:3001`.
+
+## 4. Importar os dados institucionais
+
+Entre como coordenador, vá em **Importar Dados** e envie `discente.csv`, `discentes_por_situacao_e_periodo.csv` e `matricula_componente_discente.csv` (juntos, em qualquer ordem).
+
+Para trazer os dados que já estavam no MySQL antigo, em vez de reimportar os CSVs:
+
+```bash
+cd backend-sistema-egressos
+MYSQL_URL="mysql://usuario:senha@localhost:3306/sistema_egresso" npm run migrar-mysql
+```
+
+O script copia só as tabelas `inst_*` (apaga e recopia as do Postgres) e confere as contagens. Usuários, alunos, egressos, notícias e depoimentos não são copiados.
+
+# Deploy
+
+## 1. Supabase (banco)
+
+1. Crie um projeto em [supabase.com](https://supabase.com) e guarde a senha do banco.
+2. **SQL Editor** → cole `backend-sistema-egressos/database/schema.sql` → **Run**.
+3. **Project Settings → Database → Connection string → Session pooler**: copie a URL e troque `[YOUR-PASSWORD]` pela senha. Essa é a `DATABASE_URL`.
+4. (Opcional) Rode `npm run migrar-mysql` com essa `DATABASE_URL` no `.env` para levar os dados do MySQL.
+5. Crie o coordenador com `npm run criar-coordenador` (também com a `DATABASE_URL` do Supabase no `.env`).
+
+O schema liga o RLS em todas as tabelas sem nenhuma política: a API REST automática do Supabase fica bloqueada e só a API Express (que conecta como dona das tabelas) acessa os dados.
+
+## 2. Render (API)
+
+1. Em [render.com](https://render.com): **New → Blueprint** e escolha este repositório (usa o `render.yaml`).
+2. Cole a `DATABASE_URL` quando ele pedir. O `JWT_SECRET` é gerado sozinho.
+3. Confira o `CORS_ORIGIN` (endereço do GitHub Pages, sem o nome do repositório) e anote a URL do serviço, por exemplo `https://sistema-egressos-api.onrender.com`. Teste em `/saude`.
+
+## 3. GitHub Pages (front)
+
+1. **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables → New repository variable**: `VITE_API_URL` = URL do Render.
+3. Faça push no `master` (ou rode o workflow **Deploy do front no GitHub Pages** na aba Actions). O site sai em `https://<usuario>.github.io/<repositorio>/`.

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './formulario.css';
+import { API } from '../api';
 
-const API = 'http://localhost:3001';
 
 // Login de aluno, egresso ou coordenador (mesma tela, o servidor descobre o papel).
 function LoginUsuario({ mudarPagina, aoLogarUsuario }) {

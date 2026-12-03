@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { API } from '../api';
 
-const API = 'http://localhost:3001';
 
 function formatarData(valor) {
   if (!valor) return '—';

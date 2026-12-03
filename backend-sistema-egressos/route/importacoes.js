@@ -3,6 +3,7 @@ const db = require('../db');
 const auth = require('../middlewares/auth'); // só coordenador logado
 const upload = require('../middlewares/upload');
 const { importar } = require('../services/importacaoInstitucional');
+const { limparCacheIndicadores } = require('./indicadores');
 
 const route = express.Router();
 
@@ -35,29 +36,32 @@ route.post('/importacoes/institucional', auth, receberArquivos, async (req, res)
       usuarioId: req.usuario.id,
       substituir: req.body.substituir === 'true',
     });
+    limparCacheIndicadores();
     res.status(200).json({ mensagem: 'Importação concluída.', arquivos: relatorio });
   } catch (erro) {
     if (erro.status) return res.status(erro.status).json({ erro: erro.message });
     console.error('Erro na importação institucional:', erro);
-    res.status(500).json({ erro: 'Erro ao importar. Nada foi gravado.', detalhe: erro.sqlMessage || erro.message });
+    res.status(500).json({ erro: 'Erro ao importar. Nada foi gravado.' });
   } finally {
     importando = false;
   }
 });
 
 // Últimas importações (log)
-route.get('/importacoes/institucional', auth, (req, res) => {
-  db.query(
+route.get('/importacoes/institucional', auth, async (req, res) => {
+  try {
+    const linhas = await db.query(
     `SELECT i.id, i.arquivo, i.tipo, i.linhas_lidas, i.linhas_inseridas, i.linhas_ignoradas, i.criado_em, u.nome AS criado_por
        FROM inst_importacao i
        LEFT JOIN usuario u ON u.id = i.criado_por
       ORDER BY i.id DESC
-      LIMIT 20`,
-    (erro, resultado) => {
-      if (erro) return res.status(500).json({ erro: 'Erro ao buscar histórico de importações.' });
-      res.status(200).json(resultado);
-    }
-  );
+      LIMIT 20`
+    );
+    res.status(200).json(linhas);
+  } catch (erro) {
+    console.error('Erro ao buscar importações:', erro);
+    res.status(500).json({ erro: 'Erro ao buscar histórico de importações.' });
+  }
 });
 
 module.exports = route;

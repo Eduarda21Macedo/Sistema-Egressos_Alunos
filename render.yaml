@@ -1,0 +1,24 @@
+# Blueprint do Render para a API (Express).
+# No Render: New > Blueprint > escolha este repositório. Ele pede os valores marcados com sync: false.
+services:
+  - type: web
+    name: sistema-egressos-api
+    runtime: node
+    plan: free
+    rootDir: backend-sistema-egressos
+    branch: master
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /saude
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Supabase > Project Settings > Database > Connection string > "Session pooler"
+      - key: DATABASE_URL
+        sync: false
+      # gerado automaticamente pelo Render (64+ caracteres)
+      - key: JWT_SECRET
+        generateValue: true
+      # endereço do front no GitHub Pages (sem o caminho do repositório)
+      - key: CORS_ORIGIN
+        value: https://eduarda21macedo.github.io

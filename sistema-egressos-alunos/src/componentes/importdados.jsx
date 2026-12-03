@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import './formulario.css';
+import { API as API_BASE } from '../api';
 
-const API = 'http://localhost:3001/importacoes/institucional';
+const API = `${API_BASE}/importacoes/institucional`;
 
 const NOME_TIPO = {
   discente: 'Discentes',

@@ -76,31 +76,45 @@ function validarMatricula(l) {
 
 // ---- gravação ----
 
-const SQL = {
-  discente: `INSERT INTO inst_discente
-      (id_discente_mascarado, sexo, ano_ingresso, periodo_ingresso, status_atual) VALUES ?
-    ON DUPLICATE KEY UPDATE
-      sexo = VALUES(sexo), ano_ingresso = VALUES(ano_ingresso),
-      periodo_ingresso = VALUES(periodo_ingresso), status_atual = VALUES(status_atual)`,
-
-  situacao: `INSERT INTO inst_situacao_periodo
-      (id_discente_mascarado, ano, periodo, vinculo, status) VALUES ?
-    ON DUPLICATE KEY UPDATE vinculo = VALUES(vinculo), status = VALUES(status)`,
-
-  matricula: `INSERT INTO inst_matricula_componente
-      (id_discente_mascarado, codigo_componente, ano_matricula, periodo_matricula, status_matricula,
-       nome_componente, ocorrencia) VALUES ?
-    ON DUPLICATE KEY UPDATE nome_componente = VALUES(nome_componente)`,
+// Cada tipo: colunas na ordem dos valores, chave de conflito e o que atualizar se a linha
+// já existir (reimportar o mesmo arquivo não duplica nada).
+const GRAVACAO = {
+  discente: {
+    colunas: ['id_discente_mascarado', 'sexo', 'ano_ingresso', 'periodo_ingresso', 'status_atual'],
+    conflito: '(id_discente_mascarado)',
+    atualizar: ['sexo', 'ano_ingresso', 'periodo_ingresso', 'status_atual'],
+  },
+  situacao: {
+    colunas: ['id_discente_mascarado', 'ano', 'periodo', 'vinculo', 'status'],
+    conflito: '(id_discente_mascarado, ano, periodo)',
+    atualizar: ['vinculo', 'status'],
+  },
+  matricula: {
+    colunas: ['id_discente_mascarado', 'codigo_componente', 'ano_matricula', 'periodo_matricula',
+      'status_matricula', 'nome_componente', 'ocorrencia'],
+    conflito: '(id_discente_mascarado, codigo_componente, ano_matricula, periodo_matricula, status_matricula, ocorrencia)',
+    atualizar: ['nome_componente'],
+  },
 };
 
-async function gravarEmLotes(conn, sql, valores) {
+// INSERT ... VALUES ($1, $2, ...), (...) ON CONFLICT ... DO UPDATE, em lotes.
+async function gravarEmLotes(cliente, tipo, valores) {
+  const { colunas, conflito, atualizar } = GRAVACAO[tipo];
+  const n = colunas.length;
+  const sufixo = ` ON CONFLICT ${conflito} DO UPDATE SET ${atualizar.map((c) => `${c} = EXCLUDED.${c}`).join(', ')}`;
+
   for (let i = 0; i < valores.length; i += TAMANHO_LOTE) {
-    await conn.query(sql, [valores.slice(i, i + TAMANHO_LOTE)]);
+    const lote = valores.slice(i, i + TAMANHO_LOTE);
+    const tuplas = lote.map((_, j) => `(${colunas.map((__, k) => `$${j * n + k + 1}`).join(', ')})`);
+    await cliente.query(
+      `INSERT INTO ${TABELA[tipo]} (${colunas.join(', ')}) VALUES ${tuplas.join(', ')}${sufixo}`,
+      lote.flat()
+    );
   }
 }
 
 // Processa UM arquivo dentro da transação já aberta.
-async function importarArquivo(conn, tipo, linhas, substituir) {
+async function importarArquivo(cliente, tipo, linhas, substituir) {
   const ignoradasPorMotivo = {};
   const registrarIgnorada = (motivo) => {
     ignoradasPorMotivo[motivo] = (ignoradasPorMotivo[motivo] || 0) + 1;
@@ -109,8 +123,8 @@ async function importarArquivo(conn, tipo, linhas, substituir) {
   // IDs que já existem em inst_discente (para respeitar a chave estrangeira)
   let idsExistentes = null;
   if (tipo !== 'discente') {
-    const [r] = await conn.query('SELECT id_discente_mascarado AS id FROM inst_discente');
-    idsExistentes = new Set(r.map((x) => x.id));
+    const { rows } = await cliente.query('SELECT id_discente_mascarado AS id FROM inst_discente');
+    idsExistentes = new Set(rows.map((x) => x.id));
   }
 
   const valores = [];
@@ -143,17 +157,28 @@ async function importarArquivo(conn, tipo, linhas, substituir) {
     }
   }
 
-  if (substituir && tipo !== 'discente') {
-    await conn.query(`DELETE FROM ${TABELA[tipo]}`);
+  // O Postgres recusa a mesma chave duas vezes num único INSERT ... ON CONFLICT DO UPDATE.
+  // Se o CSV repetir a chave, vale a última linha (como acontecia no MySQL).
+  if (tipo !== 'matricula') {
+    const tamanhoChave = tipo === 'discente' ? 1 : 3;
+    const porChave = new Map();
+    for (const v of valores) porChave.set(v.slice(0, tamanhoChave).join('|'), v);
+    for (let i = porChave.size; i < valores.length; i++) registrarIgnorada('linha repetida (vale a última)');
+    valores.length = 0;
+    valores.push(...porChave.values());
   }
 
-  await gravarEmLotes(conn, SQL[tipo], valores);
+  if (substituir && tipo !== 'discente') {
+    await cliente.query(`DELETE FROM ${TABELA[tipo]}`);
+  }
+
+  await gravarEmLotes(cliente, tipo, valores);
 
   const avisos = Object.entries(ignoradasPorMotivo).map(([m, q]) => `${q} linha(s) ignorada(s): ${m}`);
 
   // Avisa (sem bloquear nada) sobre status que ainda não têm categoria na tabela de mapeamento
   if (tipo === 'matricula') {
-    const [sem] = await conn.query(
+    const { rows: sem } = await cliente.query(
       `SELECT DISTINCT m.status_matricula AS status
          FROM inst_matricula_componente m
          LEFT JOIN inst_status_matricula c ON c.status_matricula = m.status_matricula
@@ -198,22 +223,19 @@ async function importar(db, arquivos, { usuarioId, substituir }) {
 
   lidos.sort((a, b) => ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo));
 
-  const conn = await db.promise().getConnection();
-  const relatorio = [];
-
-  try {
-    await conn.beginTransaction();
+  return db.transacao(async (cliente) => {
+    const relatorio = [];
 
     for (const item of lidos) {
-      const r = await importarArquivo(conn, item.tipo, item.linhas, substituir);
+      const r = await importarArquivo(cliente, item.tipo, item.linhas, substituir);
       const ignoradas = r.ignoradas + item.malformadas;
       const avisos = [...r.avisos];
       if (item.malformadas) avisos.push(`${item.malformadas} linha(s) ignorada(s): número de colunas diferente do cabeçalho`);
 
       const lidas = item.linhas.length + item.malformadas;
-      await conn.query(
+      await cliente.query(
         `INSERT INTO inst_importacao (arquivo, tipo, linhas_lidas, linhas_inseridas, linhas_ignoradas, criado_por)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+         VALUES ($1, $2, $3, $4, $5, $6)`,
         [item.nome.slice(0, 100), item.tipo, lidas, r.gravadas, ignoradas, usuarioId]
       );
 
@@ -227,14 +249,8 @@ async function importar(db, arquivos, { usuarioId, substituir }) {
       });
     }
 
-    await conn.commit();
     return relatorio;
-  } catch (erro) {
-    await conn.rollback();
-    throw erro;
-  } finally {
-    conn.release();
-  }
+  });
 }
 
 module.exports = { importar };

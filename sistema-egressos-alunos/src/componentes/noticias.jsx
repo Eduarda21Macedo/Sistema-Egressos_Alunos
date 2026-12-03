@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './formulario.css';
+import { API } from '../api';
 
-const API = 'http://localhost:3001';
 
 // Mesma lista do backend (route/noticias.js)
 const TIPOS = [
@@ -129,7 +129,29 @@ function Noticias({ token }) {
         </div>
       )}
 
- 
+      <h1 className="text-weight-bold text-up-03 border-bottom pb-2" style={{ marginBottom: 16 }}>
+        Notícias
+      </h1>
+
+      {carregando && <p>Carregando...</p>}
+      {!carregando && noticias.length === 0 && <p>Nenhuma notícia publicada ainda.</p>}
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {noticias.map((n, i) => {
+          const data = formatarDataHora(n.criado_em ?? n.data_criacao ?? n.data ?? n.created_at);
+          return (
+            <article key={n.id ?? i} className="br-card">
+              <div className="card-header">
+                <h2 className="text-weight-bold text-up-01 m-0">{ROTULOS[n.tipo] || 'Notícia'}</h2>
+                {data && <small style={{ color: '#666' }}>{data}</small>}
+              </div>
+              <div className="card-content">
+                <p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{n.texto}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   );
 }

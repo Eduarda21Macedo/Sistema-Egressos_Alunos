@@ -12,11 +12,12 @@ const TAMANHO_MAXIMO = 5000;
 // Público.
 route.get('/noticias', async (req, res) => {
   try {
-    const [linhas] = await db.promise().query(
+    const linhas = await db.query(
       `SELECT n.id, n.tipo, n.texto, n.criado_em, u.nome AS autor
          FROM noticias n
          JOIN usuario u ON u.id = n.autor_id
-        ORDER BY n.criado_em DESC, n.id DESC`
+        ORDER BY n.criado_em DESC, n.id DESC
+        LIMIT 200`
     );
     res.status(200).json(linhas);
   } catch (erro) {
@@ -41,11 +42,11 @@ route.post('/noticias', auth.usuario, podePostar, async (req, res) => {
   }
 
   try {
-    const [r] = await db.promise().execute(
-      'INSERT INTO noticias (autor_id, texto, tipo) VALUES (?, ?, ?)',
+    const [r] = await db.query(
+      'INSERT INTO noticias (autor_id, texto, tipo) VALUES ($1, $2, $3) RETURNING id',
       [req.usuario.id, texto.trim(), tipoNormalizado]
     );
-    res.status(201).json({ mensagem: 'Notícia cadastrada!', id: r.insertId });
+    res.status(201).json({ mensagem: 'Notícia cadastrada!', id: r.id });
   } catch (erro) {
     console.error('Erro ao cadastrar notícia:', erro);
     res.status(500).json({ erro: 'Erro ao cadastrar notícia' });

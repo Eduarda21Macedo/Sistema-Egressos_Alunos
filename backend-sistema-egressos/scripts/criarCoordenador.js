@@ -1,5 +1,7 @@
-// Cria um coordenador no schema novo (usuario + coordenador).
+// Cria o primeiro coordenador (usuario + coordenador). Os seguintes podem ser criados
+// por um coordenador logado (POST /coordenador/cadastro).
 // Uso: node scripts/criarCoordenador.js "Nome" email@exemplo.com senha matricula 000.000.000-00
+require('dotenv').config({ quiet: true });
 const bcrypt = require('bcrypt');
 const db = require('../db');
 
@@ -11,34 +13,28 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  if (senha.length < 8) {
+    console.log('A senha deve ter pelo menos 8 caracteres.');
+    process.exitCode = 1;
+    return;
+  }
 
-  const conexao = await db.promise().getConnection();
   try {
-    await conexao.beginTransaction();
     const senhaHash = await bcrypt.hash(senha, 10);
-
-    const [usuario] = await conexao.execute(
-      'INSERT INTO usuario (nome, email, senha, matricula) VALUES (?, ?, ?, ?)',
-      [nome, email, senhaHash, matricula]
-    );
-    await conexao.execute(
-      'INSERT INTO coordenador (usuario_id, cpf) VALUES (?, ?)',
-      [usuario.insertId, cpf]
-    );
-
-    await conexao.commit();
-    console.log(`Coordenador criado (usuario_id = ${usuario.insertId}).`);
+    const usuarioId = await db.transacao(async (cliente) => {
+      const { rows: [usuario] } = await cliente.query(
+        'INSERT INTO usuario (nome, email, senha, matricula) VALUES ($1, $2, $3, $4) RETURNING id',
+        [nome, email.trim().toLowerCase(), senhaHash, matricula]
+      );
+      await cliente.query('INSERT INTO coordenador (usuario_id, cpf) VALUES ($1, $2)', [usuario.id, cpf]);
+      return usuario.id;
+    });
+    console.log(`Coordenador criado (usuario_id = ${usuarioId}).`);
   } catch (erro) {
-    await conexao.rollback();
-    console.error(
-      erro.code === 'ER_DUP_ENTRY'
-        ? 'Email, matrícula ou CPF já cadastrado.'
-        : erro
-    );
+    console.error(erro.code === db.ERRO_DUPLICADO ? 'Email, matrícula ou CPF já cadastrado.' : erro);
     process.exitCode = 1;
   } finally {
-    conexao.release();
-    db.end();
+    await db.pool.end();
   }
 }
 

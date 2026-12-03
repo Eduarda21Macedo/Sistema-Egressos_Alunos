@@ -3,7 +3,7 @@ const db = require('../db');
 // Relê o perfil do banco a cada requisição (e não do token), assim, quando o
 // coordenador valida ou invalida alguém, vale na hora, sem precisar relogar.
 async function carregarPerfil(usuarioId) {
-  const [linhas] = await db.promise().execute(
+  const linhas = await db.query(
     `SELECT u.id,
             a.id AS aluno_id,
             a.validacao,
@@ -11,7 +11,7 @@ async function carregarPerfil(usuarioId) {
             EXISTS (SELECT 1 FROM egresso e WHERE e.aluno_id = a.id)       AS eh_egresso
        FROM usuario u
        LEFT JOIN aluno a ON a.usuario_id = u.id
-      WHERE u.id = ?`,
+      WHERE u.id = $1`,
     [usuarioId]
   );
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './formulario.css';
 import Select from 'react-select';
+import { API } from '../api';
 
 const ALUNO_INICIAL = {
   nome: '',
@@ -100,7 +101,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
   useEffect(() => {
     const buscarDisciplinas = async () => {
       try {
-        const resposta = await fetch('http://localhost:3001/api/disciplinas');
+        const resposta = await fetch(`${API}/api/disciplinas`);
 
         if (!resposta.ok) {
           throw new Error('Erro ao buscar disciplinas');
@@ -145,6 +146,11 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
       return;
     }
 
+    if (aluno.senha.length < 8) {
+      alert('A senha deve ter pelo menos 8 caracteres.');
+      return;
+    }
+
     if (aluno.matricula.trim().length > 10) {
       alert('A matrícula deve ter no máximo 10 caracteres.');
       return;
@@ -183,19 +189,14 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
 
       dataIngresso: aluno.dataIngresso,
       anoIngresso: Number(aluno.anoIngresso),
-      periodoIngresso: aluno.periodoIngresso.trim(),
+      periodoIngresso: `${Number(aluno.anoIngresso)}.${aluno.periodoIngresso}`,
 
       // Egressos são alunos que concluíram o curso.
+      // (todo cadastro começa pendente; quem valida é a coordenação, no servidor)
       status:
         tipoCadastro === 'egresso'
           ? 'CONCLUIDO'
           : aluno.status,
-
-      // O backend usa esse campo para criar o registro de aluno.
-      // O valor inicial deverá ser ajustado à regra de validação
-      // adotada pelo sistema.
-      validacao: 'DEPENDENTE',
-        
 
       historicoAcademico: aluno.historicoAcademico,
 
@@ -203,7 +204,6 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
         tipoCadastro === 'egresso'
           ? {
             dataConclusao: egresso.dataConclusao,
-            statusAtual: 'CONCLUÍDO',
             statusEmpregabilidade: Number(
               egresso.statusEmpregabilidade
             ),
@@ -335,6 +335,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
               id="senha"
               type="password"
               required
+              minLength={8}
               autoComplete="new-password"
               value={aluno.senha}
               onChange={(e) =>
@@ -436,18 +437,20 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
               Período de ingresso:
             </label>
 
-            <input
+            {/* só o semestre; o ano vem do campo acima (vai como ANO.PERÍODO, ex.: 2026.1) */}
+            <select
               id="periodoIngresso"
-              type="text"
               required
-              maxLength={10}
-              placeholder="Ex.: 2026.1"
               value={aluno.periodoIngresso}
               onChange={(e) =>
                 atualizarAluno('periodoIngresso', e.target.value)
               }
               className="meu-input-customizado"
-            />
+            >
+              <option value="">Selecione</option>
+              <option value="1">1º semestre</option>
+              <option value="2">2º semestre</option>
+            </select>
           </div>
 
           {tipoCadastro === 'aluno' && (
@@ -750,7 +753,7 @@ function FormularioAlunoEgresso({ aoCadastrar }) {
                       <option value="JUNIOR">Júnior</option>
                       <option value="PLENO">Pleno</option>
                       <option value="SENIOR">Sênior</option>
-                      <option value="GERÊNCIA">Gerência</option>
+                      <option value="GERENCIA">Gerência</option>
                     </select>
                   </div>
 

@@ -9,8 +9,8 @@ const router = express.Router();
 // Os aliases mantêm os nomes que o validar.jsx já espera.
 const SELECT_PENDENTES = `
   SELECT a.id, u.nome, u.matricula, a.status, a.periodo_ingresso,
-         a.data_ingresso AS dataIngresso,
-         e.data_conclusao AS dataConclusao,
+         a.data_ingresso AS "dataIngresso",
+         e.data_conclusao AS "dataConclusao",
          e.cargo_atual, e.modalidade, e.nivel_cargo, e.localizacao
     FROM aluno a
     JOIN usuario u    ON u.id = a.usuario_id
@@ -19,9 +19,7 @@ const SELECT_PENDENTES = `
 
 async function listar(res, filtro) {
   try {
-    const [linhas] = await db.promise().query(
-      `${SELECT_PENDENTES} ${filtro} ORDER BY a.criado_em ASC, a.id ASC`
-    );
+    const linhas = await db.query(`${SELECT_PENDENTES} ${filtro} ORDER BY a.criado_em ASC, a.id ASC`);
     res.status(200).json(linhas);
   } catch (erro) {
     console.error('Erro ao buscar pendentes:', erro);
@@ -32,17 +30,18 @@ async function listar(res, filtro) {
 async function validar(req, res) {
   const { validacao } = req.body;
   const novoValor = { aprovado: 'VALIDADO', rejeitado: 'INVALIDO' }[validacao];
+  const id = Number(req.params.id);
 
   if (!novoValor) {
     return res.status(400).json({ erro: 'Use "aprovado" ou "rejeitado".' });
   }
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ erro: 'Id inválido.' });
+  }
 
   try {
-    const [r] = await db.promise().execute(
-      'UPDATE aluno SET validacao = ? WHERE id = ?',
-      [novoValor, req.params.id]
-    );
-    if (r.affectedRows === 0) {
+    const r = await db.pool.query('UPDATE aluno SET validacao = $1 WHERE id = $2', [novoValor, id]);
+    if (r.rowCount === 0) {
       return res.status(404).json({ erro: 'Registro não encontrado' });
     }
     res.status(200).json({ mensagem: `Registro ${validacao}.` });

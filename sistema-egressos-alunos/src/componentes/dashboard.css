@@ -1,362 +1,176 @@
-.container-lg {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
- 
-.my-4 {
-  margin-top: 24px;
-  margin-bottom: 24px;
-}
- 
-.mb-4 {
-  margin-bottom: 24px;
-}
- 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-}
- 
-.col-12 {
-  width: 100%;
-}
- 
-.text-weight-bold {
-  font-weight: 900;
-}
- 
-.text-up-03 {
-  font-size: 30px;
-  color: #1a2233;
-}
- 
-.text-up-01 {
-  font-size: 16px;
-  color: #1a2233;
-}
- 
-.border-bottom {
-  border-bottom: 2px solid #e5e7eb;
-}
- 
-.pb-2 {
-  padding-bottom: 12px;
-}
- 
-.m-0 {
-  margin: 0;
-}
- 
-/* Grid principal do dashboard */
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
- 
-/* Cards de gráfico ocupam mais espaço */
-.dashboard-grid > .br-card:not(.card-compacto) {
-  grid-column: span 2;
-  min-width: 320px;
-}
- 
-@media (max-width: 900px) {
-  .dashboard-grid > .br-card:not(.card-compacto) {
-    grid-column: span 1;
-  }
-}
- 
-/* Card base */
-.br-card {
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-  transition: box-shadow 0.2s ease;
-}
- 
-.br-card:hover {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
- 
-.card-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f1f3;
-  background-color:#a8d0c5;
-}
- 
-.card-header h2 {
-  color: #1a2233;
-}
- 
-.card-content {
-  padding: 20px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
- 
-/* Área do gráfico */
-.grafico-container {
-  width: 100%;
-  height: 280px;
-}
- 
-/* Cards numéricos (resumo) */
-.card-compacto {
-  grid-column: span 1;
-  min-width: 220px;
-}
- 
-.card-numero {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px 16px;
-  gap: 8px;
-}
- 
-.card-numero .valor {
-  font-size: 36px;
-  font-weight: 700;
-  color: #1351b4;
-  line-height: 1;
-}
- 
-.card-numero .legenda {
-  font-size: 13px;
-  color: #6b7280;
-  line-height: 1.4;
-}
- 
-/* Select do ano, no card de disciplinas */
-.br-select {
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background-color: #fff;
-  font-size: 14px;
-  cursor: pointer;
-}
- 
-.br-select:focus {
-  outline: 2px solid #1351b4;
-  outline-offset: 1px;
-}
- 
+/*
+  Dashboard — Design System Gov.br + identidade do projeto.
+  O que é do DS (container-lg, row, br-card, br-checkbox, br-message, utilitários de texto/margem)
+  vem do @govbr-ds/core e NÃO é mais redefinido aqui.
+  Aqui ficam só os traços próprios, todos escopados em .dashboard-layout (sem !important).
+  Importe o CSS do DS ANTES deste arquivo:  import '@govbr-ds/core/dist/core.min.css';
+*/
 
+:root {
+  /* paleta do projeto (COCOM / PETCOMP) */
+  --pal-navy-900: #111f2f;
+  --pal-navy-800: #152638;
+  --pal-teal-600: #2bbaa2;
+  --pal-teal-400: #53ceb9;
+  --pal-teal-tint: rgba(83, 206, 185, 0.15); /* derivada do teal-400, para fundos */
+  --pal-gray-900: #414141;
+  --pal-gray-600: #7e7c7e;
+  --pal-gray-400: #9aa1af; /* valor estimado da imagem: confirme */
+  --pal-gray-200: #d1d5dc;
+  --pal-white: #ffffff;
+}
+
+/* faz os componentes do DS (checkbox etc.) usarem a paleta, só dentro do dashboard */
+.container-lg {
+  --interactive: var(--pal-navy-800);
+  --focus: var(--pal-teal-400);
+}
+
+/* ===== Layout ===== */
 .dashboard-layout {
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: 20px;
   align-items: start;
 }
- 
-.dashboard-main {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
- 
+
+.dashboard-main,
 .dashboard-sidebar {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
- 
+
 @media (max-width: 900px) {
-  .dashboard-layout {
-    grid-template-columns: 1fr;
-  }
+  .dashboard-layout { grid-template-columns: 1fr; }
+  .dashboard-layout .dashboard-sidebar { order: -1; } /* resumo e seletor de ano primeiro */
 }
 
-
-
-.criticos-comparativo {
-  display: flex;
-  justify-content: space-around;
-  text-align: center;
+/* ===== Cards (traço do projeto sobre o br-card do DS) ===== */
+.dashboard-layout .br-card {
+  border: 1px solid var(--pal-teal-400);
+  border-radius: 16px;
+  background: var(--pal-white);
+  overflow: hidden;
 }
 
-.criticos-comparativo .valor {
-  display: block;
-  font-size: 36px;
-  font-weight: bold;
-  color: #1351b4; 
-}
-
-.criticos-comparativo .legenda {
-  margin: 0;
-}
-
-
-
-/* Sobrescreve visual dos cards para ficar mais arredondado e suave */
-.br-card {
-  border-radius: 16px !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05) !important;
-  border: 1px solid #a8d0c6;
-}
- 
-.card-header {
-  background-color: transparent !important;
-  border-bottom: none !important;
-  padding: 18px 20px 4px !important;
-}
- 
-.card-header h2 {
-  font-size: 14px !important;
-  color: #6b7280 !important;
-  font-weight: 600 !important;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
- 
-.card-content {
-  padding: 8px 20px 20px !important;
-}
- 
-.card-numero .valor {
-  color: #1a5c4a !important;
-  font-size: 32px !important;
-}
- 
-.container-lg h1 {
-  font-size: 30px !important;
-  color: #1f2937 !important;
-  border-bottom: none !important;
-  padding-bottom: 0 !important;
-}
-
-
-/* ===== Redesign do dashboard: cole no FINAL do dashboard.css ===== */
-.dashboard-layout {
-  --verde-900: #123f33;
-  --verde-700: #1a5c4a;
-  --verde-100: #e8f2ef;
-  --texto: #1c2b27;
-  --texto-suave: #5b6b66;
-  --borda: #dfe7e4;
-}
-
-/* Cabeçalho: título à esquerda, filtros alinhados */
 .dashboard-layout .card-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
+  padding: 18px 20px 4px;
+  background: transparent;
+  border-bottom: none;
 }
 
 .dashboard-layout .card-header h2 {
-  color: var(--verde-900) !important;
-  text-transform: none;
-  letter-spacing: 0;
+  margin: 0;
+  font-size: var(--font-size-scale-up-01, 1.2rem);
+  font-weight: var(--font-weight-semi-bold, 600);
+  color: var(--pal-navy-900);
 }
 
-/* o div dos filtros tem margin-top inline */
-.dashboard-layout .card-header > div {
-  margin-top: 0 !important;
+.dashboard-layout .card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 20px 20px;
 }
 
-.dashboard-layout .card-header label {
-  display: inline-flex;
+/* ===== Gráficos ===== */
+.grafico-container { width: 100%; height: 280px; }
+
+.dashboard-layout .recharts-cartesian-grid line { stroke: var(--pal-gray-200); }
+.dashboard-layout .recharts-text { fill: var(--pal-gray-900); font-size: 12px; }
+.dashboard-layout .recharts-legend-item-text { color: var(--pal-navy-900) !important; font-size: 13px; }
+.dashboard-layout .recharts-default-tooltip {
+  border: 1px solid var(--pal-gray-200) !important;
+  border-radius: 10px !important;
+}
+
+/* ===== Filtros e notas dos cards de gráfico ===== */
+.filtros-card {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  color: var(--texto-suave);
+  gap: 12px;
+}
+
+.nota-card {
+  margin-top: 6px;
+  font-size: var(--font-size-scale-down-01, 0.8rem);
+  color: var(--pal-gray-900);
+}
+
+/* select nativo com a aparência dos campos do DS (br-input) */
+.select-gov {
+  height: 40px;
+  padding: 0 12px;
+  font-size: var(--font-size-scale-base, 1rem);
+  color: var(--pal-navy-900);
+  background: var(--pal-white);
+  border: 1px solid var(--pal-gray-400);
+  border-radius: 6px;
   cursor: pointer;
 }
 
-.dashboard-layout input[type="checkbox"] {
-  accent-color: var(--verde-700);
+.select-gov:focus {
+  outline: 2px solid var(--pal-teal-600);
+  outline-offset: 1px;
+  border-color: var(--pal-teal-600);
 }
 
-/* Selects com tamanho único (alguns têm padding inline) */
-.dashboard-layout .br-select {
-  height: 36px;
-  padding: 0 8px !important;
-  border-radius: 8px;
-  font-size: 13px;
-}
+/* ===== Cards numéricos (KPI) ===== */
+.card-compacto { min-width: 220px; }
 
-.dashboard-layout .br-select:focus {
-  outline: 2px solid var(--verde-700);
-}
-
-/* Gráficos (Recharts) */
-.dashboard-layout .recharts-cartesian-grid line {
-  stroke: #e7edeb;
-}
-
-.dashboard-layout .recharts-text {
-  fill: var(--texto-suave);
-  font-size: 12px;
-}
-
-.dashboard-layout .recharts-legend-item-text {
-  color: var(--texto) !important;
-  font-size: 13px;
-}
-
-.dashboard-layout .recharts-default-tooltip {
-  border: 1px solid var(--borda) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 4px 16px rgba(18, 63, 51, 0.1);
-}
-
-/* Cards de número (KPI) alinhados à esquerda */
 .dashboard-layout .card-numero {
   align-items: flex-start;
   justify-content: flex-start;
   text-align: left;
+  gap: 8px;
 }
 
-.dashboard-layout .card-numero .valor {
-  font-size: 40px !important;
+.card-numero .valor,
+.criticos-comparativo .valor {
+  display: block;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  color: var(--pal-navy-800);
 }
 
-/* Feminino / Masculino lado a lado, com divisória */
-.dashboard-layout .criticos-comparativo {
-  justify-content: flex-start;
-  text-align: left;
+.card-numero .legenda {
+  font-size: var(--font-size-scale-down-01, 0.85rem);
+  line-height: 1.4;
+  color: var(--pal-gray-900);
 }
 
-.dashboard-layout .criticos-comparativo > * {
-  flex: 1;
-}
-
-.dashboard-layout .criticos-comparativo > * + * {
-  border-left: 1px solid var(--borda);
+/* dois números lado a lado, com divisória */
+.criticos-comparativo { display: flex; }
+.criticos-comparativo > * { flex: 1; }
+.criticos-comparativo > * + * {
+  border-left: 1px solid var(--pal-gray-200);
   padding-left: 20px;
 }
+.criticos-comparativo .legenda { margin: 0; }
 
-.dashboard-layout .criticos-comparativo .valor {
-  font-size: 40px;
-  color: var(--verde-700);
-  letter-spacing: -0.02em;
-}
-
-/* Painéis de resumo dentro de cards de gráfico */
+/* painel de resumo dentro de um card de gráfico */
 .dashboard-layout .br-card > .card-compacto {
   margin: 4px 20px 20px;
   min-width: 0;
-  background: var(--verde-100);
+  background: var(--pal-teal-tint);
   border-radius: 12px;
 }
+.dashboard-layout .br-card > .card-compacto .card-header { padding: 14px 16px 4px; }
+.dashboard-layout .br-card > .card-compacto .card-content { padding: 4px 16px 16px; }
+.dashboard-layout .br-card > .card-compacto .select-gov { width: 100%; margin-top: 8px; }
 
-.dashboard-layout .br-card > .card-compacto .card-header {
-  padding: 14px 16px 4px !important;
-}
-
-.dashboard-layout .br-card > .card-compacto .card-content {
-  padding: 4px 16px 16px !important;
-}
-
-/* Seletor de ano fixo na lateral */
-.dashboard-layout .seletor-ano-global {
+/* ===== Seletor de ano fixo na lateral ===== */
+.seletor-ano-global {
   position: sticky;
   top: 12px;
   z-index: 5;
@@ -364,48 +178,14 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: #fff;
-  border: 1px solid var(--borda);
+  background: var(--pal-white);
+  border: 1px solid var(--pal-teal-400);
   border-radius: 12px;
 }
-
-.dashboard-layout .seletor-ano-global label {
+.seletor-ano-global label {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--texto);
+  font-size: var(--font-size-scale-down-01, 0.9rem);
+  font-weight: var(--font-weight-semi-bold, 600);
   white-space: nowrap;
 }
-
-.dashboard-layout .seletor-ano-global .br-select {
-  flex: 1;
-}
-
-/* Celular: resumo e seletor de ano primeiro */
-@media (max-width: 900px) {
-  .dashboard-layout .dashboard-sidebar {
-    order: -1;
-  }
-}
-
-
-/* Seletor do contêiner do card */
-.card-container {
-  /* Define uma altura mínima fixa suficiente para o conteúdo */
-  min-height: 600px; /* Ajusta este valor conforme a necessidade */
-  
-  /* Mantém o espaçamento interno para o gráfico não colar nas bordas */
-  padding: 24px;
-  
-  /* Garante uma estrutura flexível */
-  display: flex;
-  flex-direction: column;
-}
-
-
-/* Ficheiro .css */
-.seu-card {
-  height: 500px !important; /* Força a altura do card */
-  padding-bottom: 40px;     /* Dá espaço extra na parte inferior */
-}
-
+.seletor-ano-global .select-gov { flex: 1; }

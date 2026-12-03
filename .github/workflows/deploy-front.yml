@@ -1,0 +1,68 @@
+# Publica o front (sistema-egressos-alunos) no GitHub Pages a cada push no master.
+# Antes do primeiro deploy:
+#  1. Settings > Pages > Source: "GitHub Actions".
+#  2. Settings > Secrets and variables > Actions > aba Variables > New repository variable:
+#     VITE_API_URL = endereço da API no Render (ex.: https://sistema-egressos-api.onrender.com)
+name: Deploy do front no GitHub Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'sistema-egressos-alunos/**'
+      - '.github/workflows/deploy-front.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sistema-egressos-alunos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sistema-egressos-alunos/package-lock.json
+
+      - name: Confere se a URL da API foi configurada
+        run: |
+          if [ -z "${{ vars.VITE_API_URL }}" ]; then
+            echo "::error::Defina a variável VITE_API_URL em Settings > Secrets and variables > Actions > Variables."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          # o site fica em https://<usuario>.github.io/<repositorio>/
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sistema-egressos-alunos/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

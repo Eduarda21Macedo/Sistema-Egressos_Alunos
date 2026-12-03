@@ -22,7 +22,7 @@ router.post('/login', limiteLogin, async (req, res) => {
   }
 
   try {
-    const [linhas] = await db.promise().execute(
+    const linhas = await db.query(
       `SELECT
           u.id,
           u.nome,
@@ -35,7 +35,7 @@ router.post('/login', limiteLogin, async (req, res) => {
           ON c.usuario_id = u.id
        LEFT JOIN aluno a
           ON a.usuario_id = u.id
-       WHERE u.email = ?`,
+       WHERE lower(u.email) = lower($1)`,
       [email.trim()]
     );
 
