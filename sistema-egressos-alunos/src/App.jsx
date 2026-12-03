@@ -113,6 +113,11 @@ export default function App() {
         {paginaAtual === 'noticias' && <Noticias token={token} />}
         {paginaAtual === 'loginUsuario' && <LoginUsuario mudarPagina={mudarPagina} aoLogarUsuario={aoLogarUsuario} />}
       </div>
+
+      <footer style={{ backgroundColor: '#2e7d32', color: '#fff', textAlign: 'center', padding: '16px 32px', fontSize: 14, lineHeight: 1.5 }}>
+        <div>© {new Date().getFullYear()} UFMA – Universidade Federal do Maranhão</div>
+        <div>Sistema desenvolvido como trabalho acadêmico.</div>
+      </footer>
     </div>
   );
 }
