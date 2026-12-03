@@ -1,0 +1,13 @@
+/* Paleta do projeto (COCOM / PETCOMP). Importada uma vez em main.jsx, depois do CSS do DS. */
+:root {
+  --pal-navy-900: #111f2f;
+  --pal-navy-800: #152638;
+  --pal-teal-600: #2bbaa2;
+  --pal-teal-400: #53ceb9;
+  --pal-teal-tint: rgba(83, 206, 185, 0.15); /* derivada do teal-400, para fundos */
+  --pal-gray-900: #414141;
+  --pal-gray-600: #7e7c7e;
+  --pal-gray-400: #9aa1af; /* valor estimado da imagem: confirme */
+  --pal-gray-200: #d1d5dc;
+  --pal-white: #ffffff;
+}
