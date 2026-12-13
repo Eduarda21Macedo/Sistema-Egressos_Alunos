@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { API } from '../api';
+import './validar.css';
 
 
 function formatarData(valor) {
@@ -167,12 +168,14 @@ function Validar({ token, aoAtualizar }) {
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto' }}>
       <h2 style={{ marginTop: 0 }}>Validar cadastros</h2>
-      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+      <div className="validar-abas" role="tablist">
         {Object.entries(ABAS).map(([chave, a]) => (
           <button
             key={chave}
             type="button"
-            className={`br-button ${aba === chave ? 'br-button btn-custom' :'br-button btn-custom-cor'}`}
+            role="tab"
+            aria-selected={aba === chave}
+            className={`validar-aba ${aba === chave ? 'validar-aba-ativa' : ''}`}
             onClick={() => setAba(chave)}
           >
             {a.rotulo}

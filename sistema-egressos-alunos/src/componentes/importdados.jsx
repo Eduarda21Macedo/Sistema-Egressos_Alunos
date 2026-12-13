@@ -87,43 +87,51 @@ function ImportarDados({ token }) {
     }
   };
 
+  const numero = (n) => Number(n ?? 0).toLocaleString('pt-BR');
+
   return (
     <div className="formulario-container">
       {/* card mais largo que o padrão: a tabela de histórico tem 7 colunas */}
       <div className="br-card formulario-card importar-card">
-        <div className="card-header">
+        <div className="importar-cabecalho">
           <h2 className="text-weight-bold text-up-01 m-0">Importar Dados Institucionais</h2>
+          <p className="importar-subtitulo">
+            Envie os CSVs de discentes, situação por período e matrículas — juntos e em qualquer ordem.
+          </p>
         </div>
 
-        <form onSubmit={handleEnviar} className="formulario-form">
-          <div>
-            <label>Selecione os CSVs (discente, situação por período e matrículas — pode enviar juntos, em qualquer ordem): </label>
+        <form onSubmit={handleEnviar} className="importar-form">
+          <label className="importar-envio">
+            <span className="importar-envio-titulo">Selecione os arquivos CSV</span>
             <input type="file" accept=".csv" multiple onChange={handleArquivosSelecionados} className="importar-arquivo" />
-          </div>
+          </label>
 
           {arquivos.length > 0 && (
-            <ul className="importar-lista">
+            <ul className="importar-lista importar-selecionados">
               {arquivos.map((a) => (
                 <li key={a.name}>{a.name} ({(a.size / 1024 / 1024).toFixed(1)} MB)</li>
               ))}
             </ul>
           )}
 
-          <label>
-            <input type="checkbox" checked={substituir} onChange={(e) => setSubstituir(e.target.checked)} />{' '}
-            Substituir dados anteriores de situação/matrículas (use quando o arquivo for a exportação completa)
+          <label className="importar-opcao">
+            <input type="checkbox" checked={substituir} onChange={(e) => setSubstituir(e.target.checked)} />
+            <span>
+              Substituir dados anteriores de situação/matrículas
+              <small>use quando o arquivo for a exportação completa</small>
+            </span>
           </label>
 
-          {erro && <p style={{ color: 'red' }}>{erro}</p>}
+          {erro && <p className="importar-erro">{erro}</p>}
 
           {relatorio.length > 0 && (
-            <div className="importar-lista" style={{ color: 'green' }}>
+            <div className="importar-lista importar-relatorio">
               <strong>Importação concluída.</strong>
               <ul>
                 {relatorio.map((r) => (
                   <li key={r.arquivo}>
-                    {NOME_TIPO[r.tipo] || r.tipo} ({r.arquivo}): {r.linhas_gravadas} gravadas de {r.linhas_lidas} lidas
-                    {r.linhas_ignoradas > 0 && `, ${r.linhas_ignoradas} ignoradas`}
+                    {NOME_TIPO[r.tipo] || r.tipo} ({r.arquivo}): {numero(r.linhas_gravadas)} gravadas de {numero(r.linhas_lidas)} lidas
+                    {r.linhas_ignoradas > 0 && `, ${numero(r.linhas_ignoradas)} ignoradas`}
                     {r.avisos.map((av) => (
                       <div key={av} style={{ color: '#a60' }}>⚠ {av}</div>
                     ))}
@@ -139,30 +147,38 @@ function ImportarDados({ token }) {
         </form>
 
         {historico.length > 0 && (
-          <div style={{ marginTop: 24 }}>
-            <h3 className="text-weight-bold">Últimas importações</h3>
+          <section className="importar-historico">
+            <h3 className="text-weight-bold text-up-01 m-0">Últimas importações</h3>
             {/* em tela estreita a tabela rola dentro do card, sem passar da borda */}
             <div className="importar-tabela-rolagem">
-            <table className="importar-tabela">
-              <thead>
-                <tr><th align="left">Data</th><th align="left">Arquivo</th><th align="left">Tipo</th><th>Lidas</th><th>Gravadas</th><th>Ignoradas</th><th align="left">Por</th></tr>
-              </thead>
-              <tbody>
-                {historico.map((h) => (
-                  <tr key={h.id}>
-                    <td className="importar-data">{new Date(h.criado_em).toLocaleString('pt-BR')}</td>
-                    <td className="importar-nome-arquivo">{h.arquivo}</td>
-                    <td>{NOME_TIPO[h.tipo] || h.tipo}</td>
-                    <td align="center">{h.linhas_lidas}</td>
-                    <td align="center">{h.linhas_inseridas}</td>
-                    <td align="center">{h.linhas_ignoradas}</td>
-                    <td>{h.criado_por || '—'}</td>
+              <table className="importar-tabela">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Arquivo</th>
+                    <th>Tipo</th>
+                    <th className="importar-num">Lidas</th>
+                    <th className="importar-num">Gravadas</th>
+                    <th className="importar-num">Ignoradas</th>
+                    <th>Por</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {historico.map((h) => (
+                    <tr key={h.id}>
+                      <td className="importar-data">{new Date(h.criado_em).toLocaleString('pt-BR')}</td>
+                      <td className="importar-nome-arquivo">{h.arquivo}</td>
+                      <td>{NOME_TIPO[h.tipo] || h.tipo}</td>
+                      <td className="importar-num">{numero(h.linhas_lidas)}</td>
+                      <td className="importar-num">{numero(h.linhas_inseridas)}</td>
+                      <td className="importar-num">{numero(h.linhas_ignoradas)}</td>
+                      <td>{h.criado_por || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
+          </section>
         )}
       </div>
     </div>

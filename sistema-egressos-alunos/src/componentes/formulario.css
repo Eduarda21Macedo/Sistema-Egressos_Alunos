@@ -78,13 +78,100 @@
 }
 
 /* ---- Importar Dados ---- */
+/* Todo o conteúdo do card usa a mesma margem lateral (28px), então título,
+   formulário e tabela começam na mesma linha. */
 .importar-card {
+  --importar-margem: 28px;
   max-width: 960px;
   min-width: 0; /* deixa o card encolher dentro do flex em vez de estourar */
+  padding: 0 !important;
+}
+
+.importar-cabecalho {
+  padding: 24px var(--importar-margem) 4px;
+  text-align: center;
+}
+
+.importar-subtitulo {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.importar-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 16px var(--importar-margem) 24px;
+}
+
+/* caixa tracejada de envio, centralizada */
+.importar-envio {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  border: 2px dashed #c8d6d2;
+  border-radius: 8px;
+  background: #fafcfb;
+  cursor: pointer;
+}
+
+.importar-envio-titulo {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
 }
 
 .importar-arquivo {
   max-width: 100%;
+}
+
+.importar-selecionados {
+  margin: 0;
+  padding-left: 18px;
+  align-self: stretch;
+  font-size: 14px;
+}
+
+.importar-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+}
+
+.importar-opcao input {
+  margin-top: 3px;
+}
+
+.importar-opcao small {
+  display: block;
+  font-weight: 400;
+  color: #666;
+}
+
+.importar-erro {
+  margin: 0;
+  color: #b00020;
+  text-align: center;
+}
+
+.importar-relatorio {
+  align-self: stretch;
+  color: #2e7d32;
+  font-size: 14px;
+}
+
+.importar-form > button {
+  width: 100%;
 }
 
 /* nomes de arquivo grandes quebram linha em vez de passar da borda */
@@ -93,9 +180,21 @@
   overflow-wrap: anywhere;
 }
 
+.importar-historico {
+  padding: 20px var(--importar-margem) 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.importar-historico h3 {
+  text-align: center;
+  margin-bottom: 14px !important;
+}
+
 .importar-tabela-rolagem {
   width: 100%;
   overflow-x: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
 }
 
 .importar-tabela {
@@ -107,9 +206,27 @@
 
 .importar-tabela th,
 .importar-tabela td {
-  padding: 8px 10px;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid #e0e0e0;
-  vertical-align: top;
+}
+
+.importar-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.importar-tabela th {
+  background: #f3f5f7;
+  font-weight: 600;
+  color: #333;
+}
+
+/* números alinhados à direita, cabeçalho junto, para as casas baterem */
+.importar-tabela .importar-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .importar-tabela .importar-data {
