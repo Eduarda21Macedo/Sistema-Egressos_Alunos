@@ -172,7 +172,7 @@ function Validar({ token, aoAtualizar }) {
           <button
             key={chave}
             type="button"
-            className={`br-button ${aba === chave ? 'br-button btn-custom-cor' : 'br-button btn-custom'}`}
+            className={`br-button ${aba === chave ? 'br-button btn-custom' :'br-button btn-custom-cor'}`}
             onClick={() => setAba(chave)}
           >
             {a.rotulo}
