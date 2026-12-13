@@ -76,3 +76,46 @@
   box-sizing: border-box;
   font-size: 16px;
 }
+
+/* ---- Importar Dados ---- */
+.importar-card {
+  max-width: 960px;
+  min-width: 0; /* deixa o card encolher dentro do flex em vez de estourar */
+}
+
+.importar-arquivo {
+  max-width: 100%;
+}
+
+/* nomes de arquivo grandes quebram linha em vez de passar da borda */
+.importar-lista,
+.importar-nome-arquivo {
+  overflow-wrap: anywhere;
+}
+
+.importar-tabela-rolagem {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.importar-tabela {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.importar-tabela th,
+.importar-tabela td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: top;
+}
+
+.importar-tabela .importar-data {
+  white-space: nowrap;
+}
+
+.importar-tabela .importar-nome-arquivo {
+  min-width: 180px;
+}

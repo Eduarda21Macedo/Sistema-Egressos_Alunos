@@ -89,7 +89,8 @@ function ImportarDados({ token }) {
 
   return (
     <div className="formulario-container">
-      <div className="br-card formulario-card">
+      {/* card mais largo que o padrão: a tabela de histórico tem 7 colunas */}
+      <div className="br-card formulario-card importar-card">
         <div className="card-header">
           <h2 className="text-weight-bold text-up-01 m-0">Importar Dados Institucionais</h2>
         </div>
@@ -97,11 +98,11 @@ function ImportarDados({ token }) {
         <form onSubmit={handleEnviar} className="formulario-form">
           <div>
             <label>Selecione os CSVs (discente, situação por período e matrículas — pode enviar juntos, em qualquer ordem): </label>
-            <input type="file" accept=".csv" multiple onChange={handleArquivosSelecionados} />
+            <input type="file" accept=".csv" multiple onChange={handleArquivosSelecionados} className="importar-arquivo" />
           </div>
 
           {arquivos.length > 0 && (
-            <ul>
+            <ul className="importar-lista">
               {arquivos.map((a) => (
                 <li key={a.name}>{a.name} ({(a.size / 1024 / 1024).toFixed(1)} MB)</li>
               ))}
@@ -116,7 +117,7 @@ function ImportarDados({ token }) {
           {erro && <p style={{ color: 'red' }}>{erro}</p>}
 
           {relatorio.length > 0 && (
-            <div style={{ color: 'green' }}>
+            <div className="importar-lista" style={{ color: 'green' }}>
               <strong>Importação concluída.</strong>
               <ul>
                 {relatorio.map((r) => (
@@ -140,15 +141,17 @@ function ImportarDados({ token }) {
         {historico.length > 0 && (
           <div style={{ marginTop: 24 }}>
             <h3 className="text-weight-bold">Últimas importações</h3>
-            <table style={{ width: '100%', fontSize: 14 }}>
+            {/* em tela estreita a tabela rola dentro do card, sem passar da borda */}
+            <div className="importar-tabela-rolagem">
+            <table className="importar-tabela">
               <thead>
                 <tr><th align="left">Data</th><th align="left">Arquivo</th><th align="left">Tipo</th><th>Lidas</th><th>Gravadas</th><th>Ignoradas</th><th align="left">Por</th></tr>
               </thead>
               <tbody>
                 {historico.map((h) => (
                   <tr key={h.id}>
-                    <td>{new Date(h.criado_em).toLocaleString('pt-BR')}</td>
-                    <td>{h.arquivo}</td>
+                    <td className="importar-data">{new Date(h.criado_em).toLocaleString('pt-BR')}</td>
+                    <td className="importar-nome-arquivo">{h.arquivo}</td>
                     <td>{NOME_TIPO[h.tipo] || h.tipo}</td>
                     <td align="center">{h.linhas_lidas}</td>
                     <td align="center">{h.linhas_inseridas}</td>
@@ -158,6 +161,7 @@ function ImportarDados({ token }) {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
       </div>
